@@ -164,6 +164,23 @@ class SaleTest extends TestCase
         $this->assertSame(3, $this->stock($product));
     }
 
+    public function test_update_sale_can_rename_its_product(): void
+    {
+        $product = $this->makeProduct($this->alice);
+        $sale = $this->makeSale($this->alice, $product);
+        $data = ['sale_price' => 30, 'quantity' => 2, 'sale_date' => '2026-12-02'];
+
+        $this->actingAs($this->alice, 'api')->putJson("/api/update-sale/$sale", $data + ['name' => 'Coat'])
+            ->assertOk()->assertJsonPath('venta.product.name', 'Coat');
+        $this->assertSame('Coat', DB::table('products')->where('id', $product)->value('name'));
+        $this->assertSame(3, $this->stock($product));
+
+        $this->putJson("/api/update-sale/$sale", $data + ['name' => ''])->assertStatus(422);
+        $this->actingAs($this->bob, 'api')->putJson("/api/update-sale/$sale", $data + ['name' => 'Hacked'])
+            ->assertNotFound();
+        $this->assertSame('Coat', DB::table('products')->where('id', $product)->value('name'));
+    }
+
     public function test_delete_own_sale_restores_stock(): void
     {
         $product = $this->makeProduct($this->alice);

@@ -161,6 +161,11 @@ class SaleController extends Controller
             // Actualizar la venta
             $sale->update($validatedData);
 
+            // The name belongs to the product, so its other sales and its stock change too
+            if (isset($validatedData['name'])) {
+                Product::whereKey($sale->product_id)->update(['name' => $validatedData['name']]);
+            }
+
             $sale->load('product.purchase', 'product.category');
 
             DB::commit();

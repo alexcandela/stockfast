@@ -6,6 +6,20 @@ import { authGuard } from './core/guards/auth-guard';
 import { proGuard } from './core/guards/pro-guard';
 
 // Pages are lazy-loaded: each one ships in its own chunk instead of the initial bundle.
+
+/** Pro tools of the menu that are still not ready: all show the same page. */
+const pendingTools: Routes = Object.entries({
+  seo: 'SEO',
+  automatizacion: 'Automatización',
+  integraciones: 'Integraciones',
+  api: 'Acceso API',
+  soporte: 'Soporte',
+}).map(([path, title]) => ({
+  path,
+  data: { title },
+  loadComponent: () => import('./pages/seo-component/seo-component').then((m) => m.SeoComponent),
+}));
+
 export const routes: Routes = [
   // Layout para autenticación
   {
@@ -59,11 +73,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/ventas-component/ventas-component').then((m) => m.VentasComponent),
       },
-      {
-        path: 'seo',
-        loadComponent: () =>
-          import('./pages/seo-component/seo-component').then((m) => m.SeoComponent),
-      },
+      ...pendingTools,
       {
         path: 'estadisticas',
         canActivate: [proGuard],

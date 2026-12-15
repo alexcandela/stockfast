@@ -67,7 +67,14 @@ export class VentasComponent implements OnInit {
   }
 
   updateVenta(venta: Venta) {
-    this.ventas.update((list) => list.map((v) => (v.id === venta.id ? venta : v)));
+    const { product } = venta;
+    // The other sales of the same product share its name
+    this.ventas.update((list) =>
+      list.map((v) => {
+        if (v.id === venta.id) return venta;
+        return v.product.id === product.id ? { ...v, product } : v;
+      }),
+    );
   }
 
   removeVenta(id: number) {

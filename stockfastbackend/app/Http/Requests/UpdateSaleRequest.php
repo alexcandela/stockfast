@@ -23,6 +23,8 @@ class UpdateSaleRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // Name of the sold product, optional
+            'name' => ['sometimes', 'required', 'string', 'max:100'],
             'sale_price' => ['required', 'numeric', 'min:0'],
             'quantity' => ['required', 'integer', 'min:1'],
             'sale_date' => ['required', 'date', 'before_or_equal:today'],

@@ -30,6 +30,7 @@ export class VentaItem {
   readonly saving = signal(false);
 
   readonly editForm = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2)]],
     sale_price: [null as number | null, [Validators.required, Validators.min(0)]],
     quantity: [null as number | null, [Validators.required, Validators.min(1)]],
     sale_date: ['', [Validators.required, CustomValidators.fechaAnteriorValidator()]],
@@ -40,8 +41,13 @@ export class VentaItem {
       this.activeForm.set(null);
       return;
     }
-    const { sale_price, quantity, sale_date } = this.venta();
-    this.editForm.reset({ sale_price, quantity, sale_date: `${sale_date}`.slice(0, 10) });
+    const { product, sale_price, quantity, sale_date } = this.venta();
+    this.editForm.reset({
+      name: product.name,
+      sale_price,
+      quantity,
+      sale_date: `${sale_date}`.slice(0, 10),
+    });
     this.activeForm.set(form);
   }
 
@@ -61,7 +67,7 @@ export class VentaItem {
       this.editForm.markAllAsTouched();
       return;
     }
-    const changes = this.editForm.getRawValue() as unknown as Partial<Sale>;
+    const changes = this.editForm.getRawValue() as unknown as Partial<Sale> & { name: string };
 
     this.saving.set(true);
     this.saleService.updateSale(this.venta().id, changes).subscribe({
