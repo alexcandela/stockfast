@@ -1,0 +1,24 @@
+/*
+ * Loading state. The page draws its real components from the start and marks
+ * them with aria-busy="true": the content is hidden but keeps its space, so
+ * each block has its final size, and the whole block shimmers.
+ */
+.card[aria-busy='true'],
+.kpis[aria-busy='true'] > .kpi {
+  background: linear-gradient(100deg, var(--surface-2) 30%, var(--border) 50%, var(--surface-2) 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+
+  > * {
+    visibility: hidden;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}

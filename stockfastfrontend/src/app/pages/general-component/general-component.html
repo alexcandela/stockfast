@@ -15,19 +15,20 @@
     <app-period-filter [value]="filter()" (valueChange)="onFilterSelected($event)" />
   </header>
 
-  @if (loading()) {
-  <app-skeleton-component />
-  } @else {
-  <section class="kpis" aria-label="Resumen del periodo">
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando…' : '' }}</span>
+
+  <section class="kpis" aria-label="Resumen del periodo" [attr.aria-busy]="loading()">
     <div class="kpi kpi-lg">
       <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/profit.svg)"></span></span>
       <span class="kpi-label">Beneficio neto</span>
       <span class="kpi-value" [class.positive]="(data()?.ingresos?.netos ?? 0) > 0"
         [class.negative]="(data()?.ingresos?.netos ?? 0) < 0">{{ data()?.ingresos?.netos | eur }}</span>
-      @if (isMonth() && data(); as d) {
+      @if (isMonth()) {
       <span class="kpi-note">
+        @if (data(); as d) {
         <ng-container [ngTemplateOutlet]="variation"
           [ngTemplateOutletContext]="{ $implicit: d.ingresos.variacion_mes, missing: 'El mes anterior no tuvo beneficio' }" />
+        }
       </span>
       }
     </div>
@@ -47,27 +48,24 @@
       <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/sales.svg)"></span></span>
       <span class="kpi-label">Ventas</span>
       <span class="kpi-value">{{ data()?.numeroVentas?.quantity ?? '—' }}</span>
-      @if (isMonth() && data(); as d) {
+      @if (isMonth()) {
       <span class="kpi-note">
+        @if (data(); as d) {
         <ng-container [ngTemplateOutlet]="variation"
           [ngTemplateOutletContext]="{ $implicit: d.numeroVentas.variacion_mes, missing: 'Sin ventas el mes anterior' }" />
+        }
       </span>
       }
     </div>
   </section>
-  }
 
   <div class="columns fill">
-    <section class="card chart">
-      @if (loading()) {
-      <app-skeleton-component />
-      } @else {
+    <section class="card chart" [attr.aria-busy]="loading()">
       <app-sales-chart-component [data]="chartData()" [filter]="filter()" />
-      }
     </section>
 
     <div class="side">
-      <section class="card stock">
+      <section class="card stock" [attr.aria-busy]="loadingStock() || (loading() && !data())">
         <header class="card-head">
           <h2><span class="ico" style="--ico: url(/assets/icons/stock.svg)"></span> Stock actual</h2>
           <a class="link" routerLink="/stock">Ver stock</a>
@@ -87,7 +85,7 @@
         </dl>
       </section>
 
-      <section class="card top-products" [style.flex-grow]="top().length || 1">
+      <section class="card top-products" [attr.aria-busy]="loading()" [style.flex-grow]="top().length || 1">
         <h2><span class="ico" style="--ico: url(/assets/icons/trophy.svg)"></span> Más vendidos</h2>
         @if (top().length) {
         <ol>

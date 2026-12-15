@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { BuscadorComponent } from '../../components/buscador-component/buscador-component';
-import { SkeletonComponent } from '../../components/skeleton-component/skeleton-component';
 import { categoryIcon } from '../../core/constants/categories';
 import { Product } from '../../core/interfaces/product';
 import { Venta } from '../../core/interfaces/venta';
@@ -24,7 +23,7 @@ const SORTS: Record<string, (stats: Stats) => number> = {
 /** Profit, revenue and costs of one product or lot, or of all of them. */
 @Component({
   selector: 'app-estadisticas-component',
-  imports: [BuscadorComponent, SkeletonComponent, SalesChartComponent, DatePipe, EurPipe, PctPipe],
+  imports: [BuscadorComponent, SalesChartComponent, DatePipe, EurPipe, PctPipe],
   templateUrl: './estadisticas-component.html',
   styleUrl: './estadisticas-component.scss',
 })
@@ -35,6 +34,7 @@ export class EstadisticasComponent implements OnInit {
 
   readonly categoryIcon = categoryIcon;
   readonly loading = signal(true);
+  readonly placeholders = Array.from({ length: 12 }, (_, i) => i);
   private readonly sales = signal<Venta[]>([]);
   private readonly stock = signal<Product[]>([]);
 

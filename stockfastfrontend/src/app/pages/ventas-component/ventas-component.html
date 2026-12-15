@@ -4,11 +4,9 @@
     <a class="btn btn-primary" routerLink="/stock"><span class="ico" style="--ico: url(/assets/icons/money.svg)"></span> Registrar venta</a>
   </header>
 
-  @if (loading()) {
-  <app-skeleton-component />
-  <app-skeleton-component class="fill" />
-  } @else {
-  <section class="kpis" aria-label="Resumen de ventas">
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando…' : '' }}</span>
+
+  <section class="kpis" aria-label="Resumen de ventas" [attr.aria-busy]="loading()">
     <div class="kpi">
       <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/sales.svg)"></span></span>
       <span class="kpi-label">Total ventas</span>
@@ -36,7 +34,7 @@
     </div>
   </section>
 
-  <section class="card card-list fill">
+  <section class="card card-list fill" [attr.aria-busy]="loading()">
     <div class="toolbar">
       <app-buscador-component (search)="search.set($event)" />
       <select class="control" aria-label="Categoría" #c (change)="category.set(c.value)">
@@ -64,11 +62,16 @@
             <th><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>
+        @if (loading()) {
+        @for (row of placeholders; track $index) {
+        <tbody app-venta-item [venta]="row" inert></tbody>
+        }
+        }
         @for (venta of rows(); track venta.id) {
         <tbody app-venta-item [venta]="venta" (removed)="removeVenta($event)" (updated)="updateVenta($event)"></tbody>
         }
       </table>
-      @if (!rows().length) {
+      @if (!loading() && !rows().length) {
       <div class="empty">
         @if (ventas().length) {
         <p>Ninguna venta coincide con la búsqueda.</p>
@@ -80,5 +83,4 @@
       }
     </div>
   </section>
-  }
 </div>

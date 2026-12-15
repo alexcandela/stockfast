@@ -20,11 +20,9 @@
     </div>
   </header>
 
-  @if (loading()) {
-  <app-skeleton-component />
-  <app-skeleton-component class="fill" />
-  } @else {
-  <section class="kpis" aria-label="Resumen" aria-live="polite">
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando…' : '' }}</span>
+
+  <section class="kpis" aria-label="Resumen" aria-live="polite" [attr.aria-busy]="loading()">
     <div class="kpi">
       <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/profit.svg)"></span></span>
       <span class="kpi-label">Has ganado</span>
@@ -53,7 +51,7 @@
   </section>
 
   <div class="columns fill">
-    <section class="card card-list picker">
+    <section class="card card-list picker" [attr.aria-busy]="loading()">
       <div class="toolbar">
         <app-buscador-component [placeholder]="by() === 'lot' ? 'Buscar lote o proveedor' : 'Buscar producto'"
           (search)="search.set($event)" />
@@ -77,6 +75,15 @@
           <span class="name"><strong>{{ all().name }}</strong></span>
           <span class="amount" [class.positive]="all().benefit > 0" [class.negative]="all().benefit < 0">{{ all().benefit | eur: true }}</span>
         </button>
+        @if (loading()) {
+        @for (row of placeholders; track row) {
+        <div class="option">
+          <span class="ico" style="--ico: url(/assets/icons/stock.svg)"></span>
+          <span class="name"><strong>—</strong><small>—</small></span>
+          <span class="amount">+100,00 €</span>
+        </div>
+        }
+        } @else {
         @for (row of rows(); track row.key) {
         <button type="button" class="option" [class.active]="current().key === row.key"
           [attr.aria-pressed]="current().key === row.key" (click)="select(row.key)">
@@ -90,14 +97,15 @@
         } @empty {
         <p class="empty">{{ by() === 'lot' ? 'Ningún lote coincide.' : 'Ningún producto coincide.' }}</p>
         }
+        }
       </div>
     </section>
 
-    <section class="card chart">
+    <section class="card chart" [attr.aria-busy]="loading()">
       <app-sales-chart-component [data]="chartData()" [filter]="year() || 'total'" [money]="true" />
     </section>
 
-    <section class="card details">
+    <section class="card details" [attr.aria-busy]="loading()">
       <header class="card-head"><h2 class="truncate">{{ current().name }}</h2></header>
       <div class="card-body">
         <h3>Media por unidad</h3>
@@ -118,7 +126,7 @@
               @if (bestMonth(); as best) {
               {{ best.month + '-01' | date: 'MM/yyyy' }}
               <small [class.positive]="best.benefit > 0">{{ best.benefit | eur: true }}</small>
-              } @else { — }
+              } @else if (loading()) { — <small>—</small> } @else { — }
             </dd>
           </div>
           <div><dt>Última venta</dt><dd>{{ (lastSale() | date: 'dd/MM/yyyy') ?? '—' }}</dd></div>
@@ -135,5 +143,4 @@
       </div>
     </section>
   </div>
-  }
 </div>

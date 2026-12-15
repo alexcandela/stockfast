@@ -18,6 +18,7 @@ export class AjustesComponent implements OnInit {
   profileForm: FormGroup;
   passwordForm: FormGroup;
 
+  readonly loading = signal(true);
   readonly saving = signal(false);
   readonly activeSection = signal('perfil');
   readonly sections = [
@@ -92,7 +93,7 @@ export class AjustesComponent implements OnInit {
    * Cargar datos del usuario
    */
   loadUserData(): void {
-    this.settingsService.getUserData().subscribe({
+    this.settingsService.getUserData().pipe(finalize(() => this.loading.set(false))).subscribe({
       next: (response) => {
         const user = response.user;
         this.profileForm.patchValue({

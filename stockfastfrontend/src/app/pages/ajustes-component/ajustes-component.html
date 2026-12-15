@@ -3,6 +3,8 @@
     <h1>Ajustes</h1>
   </header>
 
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando…' : '' }}</span>
+
   <div class="settings fill">
     <nav class="tabs card" aria-label="Secciones de ajustes">
       @for (section of sections; track section.id) {
@@ -14,7 +16,7 @@
 
     @switch (activeSection()) {
     @case ('perfil') {
-    <form class="card" [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+    <form class="card" [attr.aria-busy]="loading()" [formGroup]="profileForm" (ngSubmit)="updateProfile()">
       <header class="card-head"><h2><span class="ico" style="--ico: url(/assets/icons/user.svg)"></span> Información del perfil</h2></header>
       <div class="card-body">
         <div class="form-grid pairs">

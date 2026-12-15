@@ -1,10 +1,10 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BuscadorComponent } from '../../components/buscador-component/buscador-component';
-import { SkeletonComponent } from '../../components/skeleton-component/skeleton-component';
 import { SortTh } from '../../components/sort-th/sort-th';
 import { VentaItem } from '../../components/venta-item/venta-item';
 import { CATEGORIES } from '../../core/constants/categories';
+import { PLACEHOLDER_SALE } from '../../core/constants/placeholders';
 import { Venta } from '../../core/interfaces/venta';
 import { EurPipe, PctPipe } from '../../core/pipes/format-pipes';
 import { NotificationService } from '../../core/services/notification-service';
@@ -13,7 +13,7 @@ import { normalize, Sort, sortRows } from '../../core/utils/table';
 
 @Component({
   selector: 'app-ventas-component',
-  imports: [VentaItem, BuscadorComponent, SkeletonComponent, SortTh, RouterLink, EurPipe, PctPipe],
+  imports: [VentaItem, BuscadorComponent, SortTh, RouterLink, EurPipe, PctPipe],
   templateUrl: './ventas-component.html',
 })
 export class VentasComponent implements OnInit {
@@ -22,6 +22,7 @@ export class VentasComponent implements OnInit {
 
   readonly categories = CATEGORIES;
   readonly loading = signal(true);
+  readonly placeholders: Venta[] = Array(15).fill(PLACEHOLDER_SALE);
   readonly ventas = signal<Venta[]>([]);
 
   readonly search = signal('');

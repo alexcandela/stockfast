@@ -1,10 +1,11 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { BuscadorComponent } from '../../components/buscador-component/buscador-component';
 import { ProductlistComponent } from '../../components/productlist-component/productlist-component';
-import { SkeletonComponent } from '../../components/skeleton-component/skeleton-component';
 import { SortTh } from '../../components/sort-th/sort-th';
 import { CATEGORIES } from '../../core/constants/categories';
+import { PLACEHOLDER_PRODUCT } from '../../core/constants/placeholders';
 import { Product } from '../../core/interfaces/product';
 import { Stock } from '../../core/interfaces/stock';
 import { EurPipe, PctPipe } from '../../core/pipes/format-pipes';
@@ -15,7 +16,7 @@ import { normalize, Sort, sortRows } from '../../core/utils/table';
 
 @Component({
   selector: 'app-stock-component',
-  imports: [BuscadorComponent, ProductlistComponent, SkeletonComponent, SortTh, RouterLink, EurPipe, PctPipe],
+  imports: [BuscadorComponent, ProductlistComponent, SortTh, RouterLink, EurPipe, PctPipe],
   templateUrl: './stock-component.html',
 })
 export class StockComponent implements OnInit {
@@ -25,6 +26,9 @@ export class StockComponent implements OnInit {
 
   readonly categories = CATEGORIES;
   readonly loading = signal(true);
+  /** Only the first load: later the totals refresh in place. */
+  readonly loadingTotals = signal(true);
+  readonly placeholders: Product[] = Array(15).fill(PLACEHOLDER_PRODUCT);
   readonly products = signal<Product[]>([]);
   readonly stock = signal<Stock | null>(null);
 
@@ -85,7 +89,7 @@ export class StockComponent implements OnInit {
   }
 
   private loadTotals() {
-    this.stockService.getStockData().subscribe({
+    this.stockService.getStockData().pipe(finalize(() => this.loadingTotals.set(false))).subscribe({
       next: (res) => this.stock.set(res.data),
       error: () => this.notificationService.error('Error al obtener los datos de stock'),
     });

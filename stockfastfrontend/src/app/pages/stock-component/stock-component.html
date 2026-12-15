@@ -4,11 +4,13 @@
     <a class="btn btn-primary" routerLink="/addlote"><span class="ico" style="--ico: url(/assets/icons/plus.svg)"></span> Añadir lote</a>
   </header>
 
-  <section class="kpis" aria-label="Resumen del stock">
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando…' : '' }}</span>
+
+  <section class="kpis" aria-label="Resumen del stock" [attr.aria-busy]="loading() || loadingTotals()">
     <div class="kpi">
       <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/stock.svg)"></span></span>
       <span class="kpi-label">Unidades</span>
-      <span class="kpi-value">{{ loading() ? '—' : units() }}</span>
+      <span class="kpi-value">{{ units() }}</span>
       <span class="kpi-note">{{ products().length }} productos</span>
     </div>
     <div class="kpi">
@@ -32,10 +34,7 @@
     </div>
   </section>
 
-  @if (loading()) {
-  <app-skeleton-component class="fill" />
-  } @else {
-  <section class="card card-list fill">
+  <section class="card card-list fill" [attr.aria-busy]="loading()">
     <div class="toolbar">
       <app-buscador-component placeholder="Buscar producto o #lote" (search)="search.set($event)" />
       <select class="control" aria-label="Categoría" #c (change)="category.set(c.value)">
@@ -63,12 +62,17 @@
             <th><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>
+        @if (loading()) {
+        @for (row of placeholders; track $index) {
+        <tbody app-productlist-component [product]="row" inert></tbody>
+        }
+        }
         @for (product of rows(); track product.id) {
         <tbody app-productlist-component [product]="product" (removed)="removeProduct($event)"
           (updated)="updateProduct($event)"></tbody>
         }
       </table>
-      @if (!rows().length) {
+      @if (!loading() && !rows().length) {
       <div class="empty">
         @if (products().length) {
         <p>Ningún producto coincide con la búsqueda.</p>
@@ -80,5 +84,4 @@
       }
     </div>
   </section>
-  }
 </div>
