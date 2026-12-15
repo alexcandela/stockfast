@@ -99,6 +99,8 @@ export class EstadisticasComponent implements OnInit {
 
   select(key: string | null) {
     this.selectedKey.set(key);
+    // Tablet and phone: the list is below the figures. On desktop the document does not scroll.
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   groupBy(by: GroupBy) {

@@ -8,6 +8,11 @@
   scroll-behavior: smooth;
   scroll-padding-top: 64px;
 
+  @include tablet {
+    height: auto;
+    overflow: visible;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     scroll-behavior: auto;
   }
@@ -24,6 +29,10 @@
   top: 0;
   background: color-mix(in srgb, var(--bg) 72%, transparent);
   backdrop-filter: blur(12px);
+
+  @include tablet {
+    position: relative;
+  }
 
   .wrap {
     display: flex;

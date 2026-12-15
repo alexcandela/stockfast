@@ -9,6 +9,9 @@
 
   @include tablet {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    height: auto;
+    min-height: 100svh;
   }
 }
 
@@ -17,6 +20,10 @@ main {
   flex-direction: column;
   overflow-y: auto;
   padding: var(--sp-8);
+
+  @include tablet {
+    overflow: visible;
+  }
 
   @include mobile {
     padding: var(--sp-5);

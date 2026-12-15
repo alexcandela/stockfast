@@ -79,12 +79,16 @@ $one-column: 1180px;
   }
 }
 
-/* One column: the cards keep their natural height and this area scrolls */
+/* One column: the cards keep their natural height and this area (on tablet and phone, the document) scrolls */
 @media (max-width: $one-column) {
   .columns {
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+
+    @include tablet {
+      overflow: visible;
+    }
   }
 
   .product-form,

@@ -1,8 +1,18 @@
-/* The document never scrolls: each layout fills the window and scrolls inside */
+@use '../abstracts/mixins' as *;
+
+/*
+ * Desktop: the document never scrolls, each layout fills the window and scrolls
+ * inside. Tablet and phone: the opposite, the whole document scrolls.
+ */
 html,
 body {
   height: 100%;
   overflow: hidden;
+
+  @include tablet {
+    height: auto;
+    overflow: visible;
+  }
 }
 
 * {

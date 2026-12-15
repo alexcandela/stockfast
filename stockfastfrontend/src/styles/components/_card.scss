@@ -32,7 +32,7 @@
   }
 }
 
-/* List card: fixed toolbar, and only the rows scroll */
+/* List card: fixed toolbar, and only the rows scroll (on desktop) */
 .card-list {
   display: flex;
   flex-direction: column;
@@ -46,6 +46,10 @@
   > .empty {
     flex: 1;
     min-height: 0;
+
+    @include tablet {
+      flex: 1 0 auto;
+    }
   }
 
   > .table-wrap {

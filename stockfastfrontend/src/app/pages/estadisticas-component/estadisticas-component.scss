@@ -36,11 +36,11 @@
   @include tablet {
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
 
+    /* Whole list, so it goes last: choosing a row goes back up to the figures */
     .picker {
       flex: none;
-      height: 340px;
+      order: 1;
     }
 
     .chart {

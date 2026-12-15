@@ -9,11 +9,15 @@
   > * {
     min-height: 0;
     overflow-y: auto;
+
+    @include tablet {
+      overflow: visible;
+    }
   }
 
   @include tablet {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 }
 

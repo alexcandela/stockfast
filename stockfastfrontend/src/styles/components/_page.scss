@@ -2,7 +2,8 @@
 
 /*
  * Page skeleton shared by every dashboard page. It is exactly as tall as the
- * window: the block with .fill takes the free space and scrolls inside.
+ * window: the block with .fill takes the free space and scrolls inside. On
+ * tablet and phone it grows with its content and the document scrolls.
  */
 .page {
   display: flex;
@@ -17,6 +18,15 @@
   > .fill {
     flex: 1;
     min-height: 0;
+
+    @include tablet {
+      flex: 1 0 auto;
+    }
+  }
+
+  @include tablet {
+    height: auto;
+    min-height: calc(100svh - var(--topbar-h) - 2 * var(--gap));
   }
 
   &-head {

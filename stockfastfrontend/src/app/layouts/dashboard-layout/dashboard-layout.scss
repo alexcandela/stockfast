@@ -8,7 +8,9 @@
 
   @include tablet {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    height: auto;
+    min-height: 100svh;
   }
 }
 
@@ -44,6 +46,7 @@
     inset: 0 auto 0 0;
     z-index: 30;
     width: min(280px, 85vw);
+    overscroll-behavior: contain;
     visibility: hidden;
     transform: translateX(-100%);
     transition: transform 200ms ease, visibility 200ms;
@@ -136,7 +139,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    height: 52px;
+    height: var(--topbar-h);
     padding: 0 var(--sp-3);
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -155,6 +158,7 @@
   inset: 0;
   z-index: 20;
   background: rgb(0 0 0 / 55%);
+  touch-action: none;
 
   @media (min-width: 1024px) {
     display: none;
