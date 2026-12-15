@@ -1,66 +1,106 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Authservice } from '../../core/services/authservice';
-import { NotificationService } from '../../core/services/notification-service';
-import { ThemeService } from '../../core/services/theme-service';
 
-/** Landing: what the app does, the plans and the usual questions. Only promises what exists today. */
+/** Page that explains the Pro plan. Information only: Pro cannot be bought yet. */
 @Component({
   selector: 'app-stockfastpropage',
-  imports: [NgTemplateOutlet, RouterLink],
+  imports: [RouterLink],
   templateUrl: './stockfastpropage.html',
   styleUrl: './stockfastpropage.scss',
 })
 export class Stockfastpropage {
   private readonly authService = inject(Authservice);
-  private readonly notificationService = inject(NotificationService);
 
-  /** The screenshots have a dark and a light version. */
-  readonly theme = inject(ThemeService).theme;
   readonly isLogged = this.authService.isLoggedIn();
   readonly isPro = this.isLogged && this.authService.getUserPlan()?.toLowerCase() === 'pro';
+  readonly home = this.isLogged ? '/general' : '/login';
 
-  readonly steps = [
-    { icon: 'truck', title: 'Añade tus lotes', text: 'Lo que compras, a qué precio y cuánto costó el envío.' },
-    { icon: 'stock', title: 'Controla el stock', text: 'Qué te queda, cuánto vale y cuánto puedes ganar.' },
-    { icon: 'money', title: 'Registra las ventas', text: 'El beneficio se calcula solo, venta a venta.' },
+  readonly plans = [
+    {
+      name: 'Free',
+      price: '0 €',
+      period: 'para siempre',
+      note: 'Para llevar tus compras y ventas.',
+      items: ['Lotes, stock y ventas sin límite', 'Beneficio de cada venta', 'Resumen de este mes y del anterior'],
+      pro: false,
+      best: false,
+      current: this.isLogged && !this.isPro,
+    },
+    {
+      name: 'Pro mensual',
+      price: '6,99 €',
+      period: 'al mes',
+      note: 'Para saber qué te deja dinero.',
+      items: ['Todo lo de Free', 'Estadísticas por producto y por lote', 'Resumen de cualquier mes'],
+      pro: true,
+      best: false,
+      current: false,
+    },
+    {
+      name: 'Pro anual',
+      price: '69,90 €',
+      period: 'al año',
+      note: 'Sale a 5,83 € al mes.',
+      items: ['Todo lo de Pro mensual', 'Pagas 10 meses y tienes 12', 'Un solo pago al año'],
+      pro: true,
+      best: true,
+      current: false,
+    },
   ];
 
-  readonly free = [
-    'Lotes, stock y ventas sin límite',
-    'Beneficio real de cada venta',
-    'Resumen de este mes y del anterior',
+  /** Same tools, in the same words, as the Pro menu of the dashboard. */
+  readonly tools = [
+    {
+      icon: 'analytics',
+      color: 'violet',
+      title: 'Estadísticas',
+      text: 'Cuánto ganas con cada producto y cada lote: beneficio, costes, ROI y tu mejor mes.',
+      ready: true,
+    },
+    {
+      icon: 'seo',
+      color: 'green',
+      title: 'SEO',
+      text: 'Ayuda para que tus anuncios se encuentren mejor, con títulos y descripciones más claros.',
+      ready: false,
+    },
+    {
+      icon: 'bot',
+      color: 'amber',
+      title: 'Automatización',
+      text: 'Menos tareas repetitivas al llevar tu stock y tus ventas.',
+      ready: false,
+    },
+    {
+      icon: 'integrations',
+      color: 'amber',
+      title: 'Integraciones',
+      text: 'Conecta Stockfast con otras herramientas que ya usas para vender.',
+      ready: false,
+    },
+    {
+      icon: 'api',
+      color: 'violet',
+      title: 'Acceso API',
+      text: 'Usa tus datos de Stockfast desde tus propias aplicaciones.',
+      ready: false,
+    },
+    {
+      icon: 'support',
+      color: 'green',
+      title: 'Soporte',
+      text: 'Atención prioritaria cuando tengas una duda o un problema.',
+      ready: false,
+    },
   ];
-  readonly pro = ['Estadísticas por producto', 'Estadísticas por lote', 'Resumen de cualquier mes'];
-  readonly soon = ['SEO', 'automatización', 'integraciones', 'acceso API', 'soporte prioritario'].join(', ');
 
-  readonly questions = [
+  readonly facts = [
+    { title: 'No empiezas de cero', text: 'Pro usa las ventas que ya tienes registradas.' },
     {
-      question: '¿Cómo se calcula el beneficio?',
-      answer:
-        'Es el precio de venta menos lo que pagaste por el producto y su parte del envío. El envío del lote se reparte a partes iguales entre todas sus unidades.',
+      title: 'El beneficio es real',
+      text: 'Al precio de venta se le resta la compra y la parte del envío de cada unidad.',
     },
-    {
-      question: '¿Qué puedo hacer con el plan Free?',
-      answer:
-        'Añadir lotes, llevar el stock y registrar ventas, sin límite de productos. El resumen mensual muestra este mes y el anterior.',
-    },
-    {
-      question: 'Si me paso a Pro, ¿empiezo de cero?',
-      answer: 'No. Las estadísticas usan las ventas que ya tienes registradas, así que las verás desde el primer momento.',
-    },
-    {
-      question: '¿Cuándo podré contratar Pro?',
-      answer: 'Muy pronto. Las suscripciones todavía no están abiertas; mientras tanto puedes usar el plan Free.',
-    },
+    { title: 'Llegará muy pronto', text: 'Pro aún no se puede contratar. Mientras tanto, puedes usar Free.' },
   ];
-
-  goTo(section: HTMLElement) {
-    section.scrollIntoView();
-  }
-
-  subscribe() {
-    this.notificationService.info('Las suscripciones estarán disponibles muy pronto');
-  }
 }

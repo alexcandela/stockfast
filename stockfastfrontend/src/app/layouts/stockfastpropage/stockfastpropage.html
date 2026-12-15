@@ -1,128 +1,64 @@
-<ng-template #cta>
-  @if (isPro) {
-  <a class="btn btn-primary" routerLink="/estadisticas">Ver mis estadísticas</a>
-  } @else if (isLogged) {
-  <button type="button" class="btn btn-primary" (click)="subscribe()">Probar Pro 14 días gratis</button>
-  } @else {
-  <a class="btn btn-primary" routerLink="/register">Crear cuenta gratis</a>
-  }
-</ng-template>
-
-<header class="nav">
-  <div class="wrap">
-    <button type="button" class="brand" aria-label="stockfast, ir al principio" (click)="goTo(hero)">stockfast<span class="logo-dot">.</span></button>
-    <nav aria-label="Secciones">
-      <button type="button" (click)="goTo(features)">Qué hace</button>
-      <button type="button" (click)="goTo(pricing)">Precios</button>
-      <button type="button" (click)="goTo(faq)">Preguntas</button>
-    </nav>
-    <a class="btn" [routerLink]="isLogged ? '/general' : '/login'">{{ isLogged ? 'Volver a la app' : 'Entrar' }}</a>
-  </div>
+<header class="bar">
+  <a class="brand" [routerLink]="home">stockfast<span class="logo-dot">.</span></a>
+  <a class="btn" [routerLink]="home">{{ isLogged ? 'Volver a la app' : 'Entrar' }}</a>
 </header>
 
 <main>
-  <section class="hero" #hero>
-    <div class="wrap">
-      <h1>Descubre cuánto ganas con cada venta</h1>
-      <p class="lead">Stock, lotes y ventas de segunda mano en un solo sitio, con el beneficio real de cada producto.</p>
-      <div class="actions">
-        <ng-container [ngTemplateOutlet]="cta" />
-        <button type="button" class="btn" (click)="goTo(pricing)">Ver precios</button>
-      </div>
-      <img class="shot" [src]="'/assets/pro/general-' + theme() + '.webp'" width="1728" height="1302"
-        alt="Panel general de stockfast con el beneficio, las unidades vendidas y el stock" />
+  <section class="card hero">
+    <p class="eyebrow">Stockfast Pro</p>
+    <h1>Entiende mejor lo que vendes</h1>
+    <p class="lead">Añade estadísticas y más herramientas a tu stock y tus ventas, con los datos que ya tienes.</p>
+  </section>
+
+  <section>
+    <h2>Planes</h2>
+    <div class="plans">
+      @for (plan of plans; track plan.name) {
+      <article class="card plan" [class.best]="plan.best">
+        <h3>
+          {{ plan.name }}
+          @if (plan.current) {
+          <span class="badge badge-up">Tu plan actual</span>
+          } @else if (plan.pro && !isPro) {
+          <span class="badge badge-pro">Muy pronto</span>
+          }
+        </h3>
+        <p class="price">{{ plan.price }} <span>{{ plan.period }}</span></p>
+        <p class="note">{{ plan.note }}</p>
+        <ul>
+          @for (item of plan.items; track item) {
+          <li><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span> {{ item }}</li>
+          }
+        </ul>
+      </article>
+      }
     </div>
   </section>
 
-  <section class="wrap" #features>
-    <h2>De la compra a la venta, en tres pasos</h2>
-    <ol class="steps">
-      @for (step of steps; track step.title) {
-      <li>
-        <span class="ico" [style.--ico]="'url(/assets/icons/' + step.icon + '.svg)'"></span>
-        <h3>{{ step.title }}</h3>
-        <p>{{ step.text }}</p>
+  <section>
+    <h2>Herramientas Pro</h2>
+    <ul class="tools">
+      @for (tool of tools; track tool.title) {
+      <li class="card" [class]="tool.color">
+        <div class="top">
+          <span class="tile"><span class="ico" [style.--ico]="'url(/assets/icons/' + tool.icon + '.svg)'"></span></span>
+          @if (!tool.ready) {
+          <span class="badge">Próximamente</span>
+          }
+        </div>
+        <h3>{{ tool.title }}</h3>
+        <p>{{ tool.text }}</p>
       </li>
       }
-    </ol>
+    </ul>
   </section>
 
-  <section class="wrap">
-    <h2>El envío también cuenta</h2>
-    <p class="lead">Stockfast descuenta la compra y la parte del envío de cada unidad. Lo que queda es tuyo.</p>
-    <dl class="sum" aria-label="Ejemplo de una venta">
-      <div><dt>Vendes por</dt><dd>45,00 €</dd></div>
-      <div><dt>Te costó</dt><dd>−19,00 €</dd></div>
-      <div><dt>Envío</dt><dd>−1,20 €</dd></div>
-      <div class="win"><dt>Ganas</dt><dd>+24,80 €</dd></div>
+  <section>
+    <h2>Bueno saberlo</h2>
+    <dl class="facts">
+      @for (fact of facts; track fact.title) {
+      <div><dt>{{ fact.title }}</dt><dd>{{ fact.text }}</dd></div>
+      }
     </dl>
   </section>
-
-  <section class="wrap">
-    <h2>Mira qué productos te dejan dinero <span class="badge badge-pro">PRO</span></h2>
-    <p class="lead">Elige un producto o un lote: lo que has vendido, lo que te costó y lo que has ganado.</p>
-    <img class="shot" [src]="'/assets/pro/estadisticas-' + theme() + '.webp'" width="1728" height="1302" loading="lazy"
-      alt="Estadísticas de stockfast con el beneficio de cada producto" />
-  </section>
-
-  <section class="wrap" #pricing>
-    <h2>Empieza gratis. Pasa a Pro cuando quieras saber más.</h2>
-    <div class="plans">
-      <article class="card plan">
-        <h3>Free</h3>
-        <p class="price">0 €</p>
-        <p class="for">Para llevar tus compras y ventas.</p>
-        @if (isLogged) {
-        <p class="btn current">{{ isPro ? 'Incluido en tu plan' : 'Tu plan actual' }}</p>
-        } @else {
-        <a class="btn" routerLink="/register">Crear cuenta gratis</a>
-        }
-        <ul>
-          @for (item of free; track item) {
-          <li><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span> {{ item }}</li>
-          }
-        </ul>
-      </article>
-
-      <article class="card plan best">
-        <h3>Pro</h3>
-        <p class="price">6,99 € <span>al mes</span></p>
-        <p class="for">Para saber qué te deja dinero.</p>
-        @if (isPro) {
-        <a class="btn btn-primary" routerLink="/estadisticas">Ver mis estadísticas</a>
-        } @else {
-        <button type="button" class="btn btn-primary" (click)="subscribe()">Probar 14 días gratis</button>
-        }
-        <ul>
-          <li class="base">Todo lo de Free, y además:</li>
-          @for (item of pro; track item) {
-          <li><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span> {{ item }}</li>
-          }
-        </ul>
-        <p class="soon">Próximamente: {{ soon }}.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="wrap faq" #faq>
-    <h2>Preguntas frecuentes</h2>
-    <div>
-      @for (item of questions; track item.question) {
-      <details>
-        <summary>{{ item.question }}</summary>
-        <p>{{ item.answer }}</p>
-      </details>
-      }
-    </div>
-  </section>
-
-  <section class="wrap end">
-    <h2>Tu próxima venta, con las cuentas claras</h2>
-    <ng-container [ngTemplateOutlet]="cta" />
-  </section>
 </main>
-
-<footer class="wrap">
-  <span class="brand">stockfast<span class="logo-dot">.</span></span>
-  <span class="muted">Gestión de stock y ventas de segunda mano</span>
-</footer>
