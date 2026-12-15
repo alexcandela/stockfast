@@ -1,200 +1,128 @@
-<div class="pro-page-glass">
-  <div class="background-gradient"></div>
-  
-  <nav class="glass-nav">
-    <button class="nav-back" (click)="goBack()">
-      <span class="back-icon">←</span>
-      <span>Volver</span>
-    </button>
-    <div class="nav-badge">
-      <span class="badge-dot"></span>
-      Oferta de lanzamiento
-    </div>
-  </nav>
+<ng-template #cta>
+  @if (isPro) {
+  <a class="btn btn-primary" routerLink="/estadisticas">Ver mis estadísticas</a>
+  } @else if (isLogged) {
+  <button type="button" class="btn btn-primary" (click)="subscribe()">Probar Pro 14 días gratis</button>
+  } @else {
+  <a class="btn btn-primary" routerLink="/register">Crear cuenta gratis</a>
+  }
+</ng-template>
 
-  <section class="hero-glass">
-    <div class="hero-grid">
-      <div class="hero-left">
-        <div class="hero-label">
-          <span class="label-icon">✨</span>
-          <span>Stockfast PRO</span>
-        </div>
-        <h1 class="hero-heading">
-          Transforma tu<br>
-          negocio con<br>
-          <span class="gradient-text">inteligencia</span>
-        </h1>
-        <p class="hero-text">
-          Herramientas profesionales que se adaptan a tu ritmo de crecimiento. Análisis predictivos, reportes avanzados y automatización inteligente en una sola plataforma.
-        </p>
+<header class="nav">
+  <div class="wrap">
+    <button type="button" class="brand" aria-label="stockfast, ir al principio" (click)="goTo(hero)">stockfast<span class="logo-dot">.</span></button>
+    <nav aria-label="Secciones">
+      <button type="button" (click)="goTo(features)">Qué hace</button>
+      <button type="button" (click)="goTo(pricing)">Precios</button>
+      <button type="button" (click)="goTo(faq)">Preguntas</button>
+    </nav>
+    <a class="btn" [routerLink]="isLogged ? '/general' : '/login'">{{ isLogged ? 'Volver a la app' : 'Entrar' }}</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" #hero>
+    <div class="wrap">
+      <h1>Descubre cuánto ganas con cada venta</h1>
+      <p class="lead">Stock, lotes y ventas de segunda mano en un solo sitio, con el beneficio real de cada producto.</p>
+      <div class="actions">
+        <ng-container [ngTemplateOutlet]="cta" />
+        <button type="button" class="btn" (click)="goTo(pricing)">Ver precios</button>
       </div>
-
-      <div class="hero-right">
-        <div class="pricing-glass-card">
-          <div class="card-glow"></div>
-          <div class="pricing-header">
-            <span class="pricing-tier">Plan Profesional</span>
-            <div class="pricing-amount">
-              <span class="currency">€</span>
-              <span class="price">6.99</span>
-              <span class="period">/mes</span>
-            </div>
-            <p class="pricing-desc">Facturación mensual. Cancela cuando quieras.</p>
-          </div>
-          
-          <div class="pricing-features">
-            <div class="feature-item">
-              <span class="check-icon">✓</span>
-              <span>14 días de prueba gratuita</span>
-            </div>
-            <div class="feature-item">
-              <span class="check-icon">✓</span>
-              <span>Acceso a todas las funciones PRO</span>
-            </div>
-            <div class="feature-item">
-              <span class="check-icon">✓</span>
-              <span>Soporte prioritario 24/7</span>
-            </div>
-            <div class="feature-item">
-              <span class="check-icon">✓</span>
-              <span>Actualizaciones automáticas</span>
-            </div>
-          </div>
-
-          <button class="pricing-cta" (click)="subscribe()">
-            <span>Comenzar prueba gratuita</span>
-            <span class="cta-arrow">→</span>
-          </button>
-        </div>
-      </div>
+      <img class="shot" [src]="'/assets/pro/general-' + theme() + '.webp'" width="1728" height="1302"
+        alt="Panel general de stockfast con el beneficio, las unidades vendidas y el stock" />
     </div>
   </section>
 
-  <section class="features-glass">
-    <div class="section-intro">
-      <h2 class="section-heading">Funcionalidades diseñadas para escalar</h2>
-      <p class="section-subheading">
-        Todo lo que necesitas para llevar tu gestión al siguiente nivel
-      </p>
-    </div>
+  <section class="wrap" #features>
+    <h2>De la compra a la venta, en tres pasos</h2>
+    <ol class="steps">
+      @for (step of steps; track step.title) {
+      <li>
+        <span class="ico" [style.--ico]="'url(/assets/icons/' + step.icon + '.svg)'"></span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </li>
+      }
+    </ol>
+  </section>
 
-    <div class="features-grid-glass">
-      <div class="feature-glass-card featured">
-        <div class="card-tag">Destacado</div>
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">🤖</span>
-        </div>
-        <h3 class="feature-heading">Predicción con IA</h3>
-        <p class="feature-description">
-          Algoritmos de machine learning que analizan patrones de venta y predicen demanda futura con precisión del 94%. Optimiza tu stock antes de que sea necesario.
-        </p>
-        <div class="feature-meta">
-          <span class="meta-badge">Exclusivo PRO</span>
-        </div>
-      </div>
+  <section class="wrap">
+    <h2>El envío también cuenta</h2>
+    <p class="lead">Stockfast descuenta la compra y la parte del envío de cada unidad. Lo que queda es tuyo.</p>
+    <dl class="sum" aria-label="Ejemplo de una venta">
+      <div><dt>Vendes por</dt><dd>45,00 €</dd></div>
+      <div><dt>Te costó</dt><dd>−19,00 €</dd></div>
+      <div><dt>Envío</dt><dd>−1,20 €</dd></div>
+      <div class="win"><dt>Ganas</dt><dd>+24,80 €</dd></div>
+    </dl>
+  </section>
 
-      <div class="feature-glass-card">
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">📊</span>
-        </div>
-        <h3 class="feature-heading">Analytics Avanzado</h3>
-        <p class="feature-description">
-          Dashboards personalizables con métricas en tiempo real, análisis de rentabilidad por producto y seguimiento de KPIs.
-        </p>
-      </div>
+  <section class="wrap">
+    <h2>Mira qué productos te dejan dinero <span class="badge badge-pro">PRO</span></h2>
+    <p class="lead">Elige un producto o un lote: lo que has vendido, lo que te costó y lo que has ganado.</p>
+    <img class="shot" [src]="'/assets/pro/estadisticas-' + theme() + '.webp'" width="1728" height="1302" loading="lazy"
+      alt="Estadísticas de stockfast con el beneficio de cada producto" />
+  </section>
 
-      <div class="feature-glass-card">
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">🔔</span>
-        </div>
-        <h3 class="feature-heading">Alertas Inteligentes</h3>
-        <p class="feature-description">
-          Sistema de notificaciones que aprende de tu negocio y te avisa solo cuando es importante.
-        </p>
-      </div>
+  <section class="wrap" #pricing>
+    <h2>Empieza gratis. Pasa a Pro cuando quieras saber más.</h2>
+    <div class="plans">
+      <article class="card plan">
+        <h3>Free</h3>
+        <p class="price">0 €</p>
+        <p class="for">Para llevar tus compras y ventas.</p>
+        @if (isLogged) {
+        <p class="btn current">{{ isPro ? 'Incluido en tu plan' : 'Tu plan actual' }}</p>
+        } @else {
+        <a class="btn" routerLink="/register">Crear cuenta gratis</a>
+        }
+        <ul>
+          @for (item of free; track item) {
+          <li><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span> {{ item }}</li>
+          }
+        </ul>
+      </article>
 
-      <div class="feature-glass-card">
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">🏢</span>
-        </div>
-        <h3 class="feature-heading">Multi-Ubicación</h3>
-        <p class="feature-description">
-          Gestiona inventarios de múltiples tiendas, almacenes o puntos de venta desde un panel centralizado.
-        </p>
-      </div>
-
-      <div class="feature-glass-card featured">
-        <div class="card-tag">Nuevo</div>
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">📈</span>
-        </div>
-        <h3 class="feature-heading">Reportes Profesionales</h3>
-        <p class="feature-description">
-          Exporta informes ejecutivos en PDF con gráficos personalizados, análisis de tendencias y proyecciones financieras listas para presentar.
-        </p>
-        <div class="feature-meta">
-          <span class="meta-badge">Exclusivo PRO</span>
-        </div>
-      </div>
-
-      <div class="feature-glass-card">
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">☁️</span>
-        </div>
-        <h3 class="feature-heading">Cloud Sync</h3>
-        <p class="feature-description">
-          Backup automático cada hora. Accede a tus datos desde cualquier dispositivo, en cualquier momento.
-        </p>
-      </div>
-
-      <div class="feature-glass-card">
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">👥</span>
-        </div>
-        <h3 class="feature-heading">CRM Integrado</h3>
-        <p class="feature-description">
-          Segmenta clientes, analiza comportamiento de compra y crea programas de fidelización efectivos.
-        </p>
-      </div>
-
-      <div class="feature-glass-card">
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">∞</span>
-        </div>
-        <h3 class="feature-heading">Sin Límites</h3>
-        <p class="feature-description">
-          Productos, ventas, usuarios y almacenamiento ilimitados. Crece sin preocuparte por restricciones.
-        </p>
-      </div>
-
-      <div class="feature-glass-card">
-        <div class="feature-icon-wrapper">
-          <span class="feature-icon">🛡️</span>
-        </div>
-        <h3 class="feature-heading">Soporte Premium</h3>
-        <p class="feature-description">
-          Equipo dedicado disponible 24/7 con tiempo de respuesta garantizado menor a 2 horas.
-        </p>
-      </div>
+      <article class="card plan best">
+        <h3>Pro</h3>
+        <p class="price">6,99 € <span>al mes</span></p>
+        <p class="for">Para saber qué te deja dinero.</p>
+        @if (isPro) {
+        <a class="btn btn-primary" routerLink="/estadisticas">Ver mis estadísticas</a>
+        } @else {
+        <button type="button" class="btn btn-primary" (click)="subscribe()">Probar 14 días gratis</button>
+        }
+        <ul>
+          <li class="base">Todo lo de Free, y además:</li>
+          @for (item of pro; track item) {
+          <li><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span> {{ item }}</li>
+          }
+        </ul>
+        <p class="soon">Próximamente: {{ soon }}.</p>
+      </article>
     </div>
   </section>
 
-  <section class="final-cta-glass">
-    <div class="cta-glass-card">
-      <h2 class="cta-heading">
-        Únete a miles de negocios<br>
-        que ya crecen con Stockfast PRO
-      </h2>
-      <p class="cta-description">
-        Prueba todas las funcionalidades sin compromiso durante 14 días
-      </p>
-      <button class="cta-button-large" (click)="subscribe()">
-        <span>Activar mi prueba gratuita</span>
-        <span class="button-glow"></span>
-      </button>
-      <p class="cta-reassurance">
-        Cancela cuando quieras • Soporte incluido
-      </p>
+  <section class="wrap faq" #faq>
+    <h2>Preguntas frecuentes</h2>
+    <div>
+      @for (item of questions; track item.question) {
+      <details>
+        <summary>{{ item.question }}</summary>
+        <p>{{ item.answer }}</p>
+      </details>
+      }
     </div>
   </section>
-</div>
+
+  <section class="wrap end">
+    <h2>Tu próxima venta, con las cuentas claras</h2>
+    <ng-container [ngTemplateOutlet]="cta" />
+  </section>
+</main>
+
+<footer class="wrap">
+  <span class="brand">stockfast<span class="logo-dot">.</span></span>
+  <span class="muted">Gestión de stock y ventas de segunda mano</span>
+</footer>

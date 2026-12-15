@@ -1,12 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { Authservice } from '../../core/services/authservice';
 import { NotificationService } from '../../core/services/notification-service';
@@ -14,12 +13,12 @@ import { NotificationService } from '../../core/services/notification-service';
 @Component({
   selector: 'app-register-component',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive, FormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register-component.html',
-  styleUrl: './register-component.scss',
 })
 export class RegisterComponent {
   registerForm: FormGroup;
+  readonly loading = signal(false);
 
   constructor(
     private fb: FormBuilder,
@@ -58,8 +57,10 @@ export class RegisterComponent {
       this.registerForm.markAllAsTouched();
       return;
     }
+    this.loading.set(true);
     this.authService.register(this.registerForm.value).subscribe({
       next: (res) => {
+        this.loading.set(false);
         if (res.success) {
           this.authService.setToken(res.token); // guardamos token
           if (this.authService.isTokenValid(res.token)) {
@@ -71,15 +72,16 @@ export class RegisterComponent {
         }
       },
       error: (err) => {
-        if (err.error.message === 'El nombre de usuario ya está en uso') {
+        this.loading.set(false);
+        if (err.error?.message === 'El nombre de usuario ya está en uso') {
           this.registerForm.get('username')?.markAsTouched();
           this.registerForm.get('username')?.setErrors({ unique: true });
-        } else if (err.error.message === 'El correo electrónico ya está registrado') {
+        } else if (err.error?.message === 'El correo electrónico ya está registrado') {
           this.registerForm.get('email')?.markAsTouched();
           this.registerForm.get('email')?.setErrors({ unique: true });
         } else {
           this.notificationService.error('Error al hacer registro');
-          console.error('Error al hacer registro:', err.error.message);
+          console.error('Error al hacer registro:', err.error?.message);
         }
       },
     });

@@ -1,0 +1,17 @@
+<label class="sr-only" for="period-month">Mes</label>
+<select id="period-month" class="control" #m (change)="selectMonth(m.value)">
+  <option value="" [selected]="!month()">Todos los meses</option>
+  @for (option of months; track option.value) {
+  <option [value]="option.value" [disabled]="option.locked" [selected]="month() === option.value">
+    {{ option.label }}{{ option.locked ? ' · PRO' : '' }}
+  </option>
+  }
+</select>
+
+<label class="sr-only" for="period-year">Año</label>
+<select id="period-year" class="control" #y (change)="selectYear(y.value)">
+  <option value="" [selected]="!year()">Todos los años</option>
+  @for (option of years; track option) {
+  <option [value]="option" [selected]="year() === option">{{ option }}</option>
+  }
+</select>

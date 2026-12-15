@@ -1,11 +1,3 @@
-<div class="allbuscador">
-    <div class="buscador card">
-        <div class="buscador-img">
-            <img src="assets/icons/lupa.svg" alt="search-icon">
-        </div>
-        <input type="text" name="busqueda" placeholder="Buscar producto" class="buscador-input" (input)="onInputChange($event)">
-    </div>
-    <button class="filter card">
-        <img src="assets/icons/filters.svg" alt="filters-icon">
-    </button>
-</div>
+<span class="ico" style="--ico: url(/assets/icons/lupa.svg)"></span>
+<input type="search" class="control" [attr.aria-label]="placeholder()" [placeholder]="placeholder()"
+  (input)="onInputChange($event)">

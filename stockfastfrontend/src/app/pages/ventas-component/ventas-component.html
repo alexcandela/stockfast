@@ -1,109 +1,84 @@
-<div class="ventaspage">
-  <!-- Header con buscador y filtros -->
-  <div class="ventaspage-header">
-    <app-buscador-component (search)="getBusqueda($event)" />
-    <!-- <div class="filter-group">
-      <select class="filter-select" (change)="onFilterChange($event)">
-        <option value="all">Todos</option>
-        <option value="month">Este mes</option>
-        <option value="year">Este año</option>
-      </select>
-    </div> -->
-  </div>
-
-  <!-- Métricas Principales -->
-  <div class="ventaspage-metrics">
-    @if (loading()) {
-    <app-skeleton-component />
-    } @else {
-    <div class="metric-card card">
-      <div class="metric-icon">
-        <img src="assets/icons/sales.svg" alt="sales-icon">
-      </div>
-      <div class="metric-content">
-        <p class="metric-label">Total Ventas</p>
-        <span class="metric-value">{{ metrics().totalVentas }}</span>
-      </div>
-    </div>
-    }
-
-
-    @if (loading()) {
-    <app-skeleton-component />
-    } @else {
-    <div class="metric-card card">
-      <div class="metric-icon">
-        <img src="assets/icons/ingresos.svg" alt="ingresos-icon">
-      </div>
-      <div class="metric-content">
-        <p class="metric-label">Ingresos</p>
-        <span class="metric-value">{{ metrics().ingresosTotales }} €</span>
-      </div>
-    </div>
-    }
-
-
-    @if (loading()) {
-    <app-skeleton-component />
-    } @else {
-    <div class="metric-card card">
-      <div class="metric-icon">
-        <img src="assets/icons/profit.svg" alt="benefit-icon">
-      </div>
-      <div class="metric-content">
-        <p class="metric-label">Beneficio Neto</p>
-        <span class="metric-value green">{{ metrics().beneficioNeto }} €</span>
-      </div>
-    </div>
-    }
-
-
-
-    @if (loading()) {
-    <app-skeleton-component />
-    } @else {
-    <div class="metric-card card">
-      <div class="metric-icon">
-        <img src="assets/icons/percent.svg" alt="roi-icon">
-      </div>
-      <div class="metric-content">
-        <p class="metric-label">ROI Promedio</p>
-        <span class="metric-value">{{ metrics().roi }}%</span>
-      </div>
-    </div>
-    }
-
-  </div>
-
-  <!-- Lista de Ventas -->
+<div class="page">
+  <header class="page-head">
+    <h1>Ventas</h1>
+    <a class="btn btn-primary" routerLink="/stock"><span class="ico" style="--ico: url(/assets/icons/money.svg)"></span> Registrar venta</a>
+  </header>
 
   @if (loading()) {
   <app-skeleton-component />
+  <app-skeleton-component class="fill" />
   } @else {
-  <div class="ventaspage-list card">
-    <div class="list-header">
-      <div class="header-item">Producto</div>
-      <div class="header-item">Talla</div>
-      <div class="header-item">Fecha</div>
-      <div class="header-item">P. Compra</div>
-      <div class="header-item">G. Envío Uni</div>
-      <div class="header-item">Cantidad</div>
-      <div class="header-item">P. Venta Uni</div>
-      <div class="header-item">Beneficio</div>
-      <div class="header-item"></div>
+  <section class="kpis" aria-label="Resumen de ventas">
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/sales.svg)"></span></span>
+      <span class="kpi-label">Total ventas</span>
+      <span class="kpi-value">{{ metrics().totalVentas }}</span>
+      <span class="kpi-note">Unidades vendidas</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/ingresos.svg)"></span></span>
+      <span class="kpi-label">Ingresos</span>
+      <span class="kpi-value">{{ metrics().ingresosTotales | eur }}</span>
+      <span class="kpi-note">Antes de costes</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/profit.svg)"></span></span>
+      <span class="kpi-label">Beneficio neto</span>
+      <span class="kpi-value" [class.positive]="metrics().beneficioNeto > 0"
+        [class.negative]="metrics().beneficioNeto < 0">{{ metrics().beneficioNeto | eur: true }}</span>
+      <span class="kpi-note">Descontando compra y envío</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/percent.svg)"></span></span>
+      <span class="kpi-label">ROI promedio</span>
+      <span class="kpi-value">{{ metrics().roi | pct }}</span>
+      <span class="kpi-note">Beneficio sobre lo invertido</span>
+    </div>
+  </section>
+
+  <section class="card card-list fill">
+    <div class="toolbar">
+      <app-buscador-component (search)="search.set($event)" />
+      <select class="control" aria-label="Categoría" #c (change)="category.set(c.value)">
+        <option value="">Todas las categorías</option>
+        @for (item of categories; track item.id) {
+        <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+      <span class="count">{{ rows().length }} de {{ ventas().length }}</span>
     </div>
 
-    <div class="list-scroll">
-      @for (venta of filteredVentas(); track venta.id) {
-      <app-venta-item [venta]="venta" (deleteVentaFromArray)="removeVentaFromArray($event)"
-        (updateVentaInArray)="updateVentaInArray($event)" />
-      } @empty {
-      <div class="empty-state">
-        <img src="assets/icons/info.svg" alt="empty">
-        <p>No hay ventas registradas</p>
+    <div class="table-wrap">
+      <table class="table table-stack">
+        <thead>
+          <tr>
+            <th appSortTh="name" [(sort)]="sort">Producto</th>
+            <th appSortTh="size" [(sort)]="sort">Talla</th>
+            <th appSortTh="date" [(sort)]="sort">Fecha</th>
+            <th class="right" appSortTh="quantity" [(sort)]="sort">Cantidad</th>
+            <th class="right" appSortTh="purchase_price" [(sort)]="sort">Compra/ud.</th>
+            <th class="right" appSortTh="shipping_cost" [(sort)]="sort">Envío/ud.</th>
+            <th class="right" appSortTh="sale_price" [(sort)]="sort">Venta/ud.</th>
+            <th class="right" appSortTh="benefit" [(sort)]="sort">Beneficio</th>
+            <th class="right" appSortTh="benefitPercent" [(sort)]="sort">Margen</th>
+            <th><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        @for (venta of rows(); track venta.id) {
+        <tbody app-venta-item [venta]="venta" (removed)="removeVenta($event)" (updated)="updateVenta($event)"></tbody>
+        }
+      </table>
+      @if (!rows().length) {
+      <div class="empty">
+        @if (ventas().length) {
+        <p>Ninguna venta coincide con la búsqueda.</p>
+        } @else {
+        <p>Todavía no hay ventas. Se registran desde un producto del stock.</p>
+        <a class="btn" routerLink="/stock">Ir al stock</a>
+        }
       </div>
       }
     </div>
-  </div>
+  </section>
   }
 </div>

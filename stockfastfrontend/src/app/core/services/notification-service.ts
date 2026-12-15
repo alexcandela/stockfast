@@ -32,11 +32,9 @@ export class NotificationService {
     if (!this.container) {
       this.container = document.createElement('div');
       this.container.id = 'notification-container';
-      this.container.style.position = 'fixed';
-      this.container.style.bottom = '0';
-      this.container.style.right = '0';
-      this.container.style.zIndex = '10000';
-      this.container.style.pointerEvents = 'none';
+      // Stacks the notifications in the bottom right corner
+      this.container.style.cssText =
+        'position:fixed;right:1rem;bottom:1rem;z-index:10000;display:grid;gap:.5rem;justify-items:end';
       document.body.appendChild(this.container);
     }
   }
@@ -56,13 +54,11 @@ export class NotificationService {
     this.appRef.attachView(componentRef.hostView);
 
     const domElem = (componentRef.hostView as any).rootNodes[0] as HTMLElement;
-    domElem.style.pointerEvents = 'auto';
 
     this.createContainer();
     this.container!.appendChild(domElem);
 
     this.notifications.push(componentRef);
-    this.updatePositions();
 
     setTimeout(() => {
       this.remove(componentRef);
@@ -81,17 +77,6 @@ export class NotificationService {
 
     this.appRef.detachView(componentRef.hostView);
     componentRef.destroy();
-
-    this.updatePositions();
-  }
-
-  private updatePositions() {
-    if (!this.isBrowser) return;
-
-    this.notifications.forEach((notification, index) => {
-      const domElem = (notification.hostView as any).rootNodes[0] as HTMLElement;
-      domElem.style.bottom = `${20 + (index * 90)}px`;
-    });
   }
 
   success(label: string, duration?: number) {

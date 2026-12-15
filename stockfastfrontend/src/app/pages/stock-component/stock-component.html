@@ -1,62 +1,84 @@
-<div class="stock">
-    <div class="stock-header">
-        <app-buscador-component (search)="getBusqueda($event)" />
+<div class="page">
+  <header class="page-head">
+    <h1>Stock</h1>
+    <a class="btn btn-primary" routerLink="/addlote"><span class="ico" style="--ico: url(/assets/icons/plus.svg)"></span> Añadir lote</a>
+  </header>
+
+  <section class="kpis" aria-label="Resumen del stock">
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/stock.svg)"></span></span>
+      <span class="kpi-label">Unidades</span>
+      <span class="kpi-value">{{ loading() ? '—' : units() }}</span>
+      <span class="kpi-note">{{ products().length }} productos</span>
     </div>
-    @if (loading()) {
-    <app-skeleton-component />
-    } @else {
-    <div class="stock-listcontainer card">
-        <div class="stock-listcontainer-types">
-            <div class="typetitle">
-                <span>Nombre</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div class="typetitle">
-                <span>Cantidad</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div class="typetitle">
-                <span>Categoria</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div class="typetitle">
-                <span>Talla</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div class="typetitle">
-                <span>Coste</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div class="typetitle">
-                <span>G.Envío</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div class="typetitle">
-                <span>P.Estimado</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div class="typetitle">
-                <span>F. Compra</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div class="typetitle">
-                <span>Lote</span>
-                <img src="assets/icons/sort.svg" alt="sort-icon">
-            </div>
-            <div></div>
-        </div>
-        <div class="stock-listcontainer-list">
-            <div class="listscroll">
-                @for (product of filteredProducts; track $index) {
-                <app-productlist-component [product]="product" (deleteProductFromArray)="removeProduct($event)" />
-                } @empty {
-                <div class="emptylist">
-                    <img src="assets/icons/info.svg" alt="info-icon">
-                    <p>La lista esta vacía</p>
-                </div>
-                }
-            </div>
-        </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/layers.svg)"></span></span>
+      <span class="kpi-label">Valor del stock</span>
+      <span class="kpi-value">{{ stock()?.valor_stock | eur }}</span>
+      <span class="kpi-note">Compra más envío</span>
     </div>
-    }
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/ingresos.svg)"></span></span>
+      <span class="kpi-label">Valor potencial</span>
+      <span class="kpi-value">{{ stock()?.valor_potencial | eur }}</span>
+      <span class="kpi-note">Al precio de venta estimado</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/profit.svg)"></span></span>
+      <span class="kpi-label">Beneficio posible</span>
+      <span class="kpi-value" [class.positive]="(stock()?.posibles_beneficios ?? 0) > 0"
+        [class.negative]="(stock()?.posibles_beneficios ?? 0) < 0">{{ stock()?.posibles_beneficios | eur: true }}</span>
+      <span class="kpi-note">{{ stock()?.beneficio_porcentual | pct: true }} sobre el valor del stock</span>
+    </div>
+  </section>
+
+  @if (loading()) {
+  <app-skeleton-component class="fill" />
+  } @else {
+  <section class="card card-list fill">
+    <div class="toolbar">
+      <app-buscador-component placeholder="Buscar producto o #lote" (search)="search.set($event)" />
+      <select class="control" aria-label="Categoría" #c (change)="category.set(c.value)">
+        <option value="">Todas las categorías</option>
+        @for (item of categories; track item.id) {
+        <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+      <span class="count">{{ rows().length }} de {{ products().length }}</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table table-stack">
+        <thead>
+          <tr>
+            <th appSortTh="name" [(sort)]="sort">Producto</th>
+            <th appSortTh="category" [(sort)]="sort">Categoría</th>
+            <th appSortTh="size" [(sort)]="sort">Talla</th>
+            <th class="right" appSortTh="quantity" [(sort)]="sort">Cantidad</th>
+            <th class="right" appSortTh="purchase_price" [(sort)]="sort">Coste</th>
+            <th class="right" appSortTh="shipping_cost_per_unit" [(sort)]="sort">Envío/ud.</th>
+            <th class="right" appSortTh="estimated_sale_price" [(sort)]="sort">Venta est.</th>
+            <th appSortTh="date" [(sort)]="sort">Compra</th>
+            <th appSortTh="lot" [(sort)]="sort">Lote</th>
+            <th><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        @for (product of rows(); track product.id) {
+        <tbody app-productlist-component [product]="product" (removed)="removeProduct($event)"
+          (updated)="updateProduct($event)"></tbody>
+        }
+      </table>
+      @if (!rows().length) {
+      <div class="empty">
+        @if (products().length) {
+        <p>Ningún producto coincide con la búsqueda.</p>
+        } @else {
+        <p>Todavía no tienes productos en stock.</p>
+        <a class="btn" routerLink="/addlote">Añadir el primer lote</a>
+        }
+      </div>
+      }
+    </div>
+  </section>
+  }
 </div>

@@ -1,0 +1,10 @@
+:host {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.control {
+  width: auto;
+  min-width: 0;
+  font-weight: 500;
+}

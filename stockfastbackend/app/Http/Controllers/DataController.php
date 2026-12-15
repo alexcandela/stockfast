@@ -9,10 +9,20 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class DataController extends Controller
 {
     // ==================== CÁLCULO DE COSTOS ====================
+
+    /** @var array<int, int> Original units per purchase id (stock + sold), loaded in bulk. */
+    private array $lotUnits = [];
+
+    private function precargarUnidadesLotes(iterable $purchaseIds): void
+    {
+        $missing = collect($purchaseIds)->reject(fn ($id) => array_key_exists($id, $this->lotUnits));
+        $this->lotUnits += Purchase::originalUnitsByPurchase($missing);
+    }
 
     private function obtenerCostoRealProducto($product, $saleQuantity = null)
     {
@@ -23,17 +33,9 @@ class DataController extends Controller
 
         $purchase = $product->purchase;
 
-        // Obtener TODOS los productos de esta compra
-        $allProductsInPurchase = Product::where('purchase_id', $purchase->id)->get();
-
-        // Calcular la cantidad total original del LOTE completo
-        // (ventas + stock actual de cada producto)
-        $totalQty = 0;
-        foreach ($allProductsInPurchase as $p) {
-            $ventasProducto = Sale::where('product_id', $p->id)->sum('quantity');
-            $cantidadOriginal = $ventasProducto + $p->quantity;
-            $totalQty += $cantidadOriginal;
-        }
+        // Cantidad total original del LOTE completo (ventas + stock actual de cada producto)
+        $this->precargarUnidadesLotes([$purchase->id]);
+        $totalQty = $this->lotUnits[$purchase->id] ?? 0;
 
         // Dividir envío en partes iguales entre todas las unidades del lote
         $shippingShare = $totalQty > 0
@@ -56,6 +58,8 @@ class DataController extends Controller
 
     private function calcularCostosTotales($sales)
     {
+        $this->precargarUnidadesLotes($sales->pluck('product.purchase_id'));
+
         return $sales->sum(function ($sale) {
 
             // Pasar la cantidad de la venta para el cálculo correcto
@@ -70,12 +74,13 @@ class DataController extends Controller
         return $this->calcularIngresosBrutos($sales) - $this->calcularCostosTotales($sales);
     }
 
+    /** Null when there is nothing to compare with: no sales, or a loss, the month before. */
     private function calcularVariacionPorcentual($valorActual, $valorAnterior)
     {
         if ($valorAnterior <= 0) {
-            return 0;
+            return null;
         }
-        return (($valorActual - $valorAnterior) / $valorAnterior) * 100;
+        return round((($valorActual - $valorAnterior) / $valorAnterior) * 100, 2);
     }
 
     public function calcularIngresos($sales, $salesPrevMonth = null)
@@ -96,12 +101,9 @@ class DataController extends Controller
 
         if ($salesPrevMonth) {
             $prevNetos = $this->calcularNetosVentas($salesPrevMonth);
-            $ingresos['variacion_mes'] = round(
-                $this->calcularVariacionPorcentual($netos, $prevNetos),
-                2
-            );
+            $ingresos['variacion_mes'] = $this->calcularVariacionPorcentual($netos, $prevNetos);
         } else {
-            $ingresos['variacion_mes'] = 0;
+            $ingresos['variacion_mes'] = null;
         }
 
         return $ingresos;
@@ -114,39 +116,36 @@ class DataController extends Controller
         return $sales->sum(fn($sale) => $sale->quantity ?? 1);
     }
 
-    private function obtenerProductoMasVendido($sales)
+    /** The 5 products with most units sold. */
+    private function obtenerProductosMasVendidos($sales)
     {
-        $productsCount = $sales->groupBy(fn($sale) => $sale->product->name ?? 'Desconocido')
-            ->map(fn($group) => $group->sum(fn($sale) => $sale->quantity ?? 1))
-            ->sortDesc();
-
-        if ($productsCount->isEmpty()) {
-            return ['name' => 'Ninguno', 'quantity' => 0];
-        }
-
-        return [
-            'name' => $productsCount->keys()->first(),
-            'quantity' => $productsCount->first()
-        ];
+        // "Camiseta" and "camiseta " are the same product, as in the statistics page
+        return $sales->groupBy(fn($sale) => Str::lower(Str::ascii(trim($sale->product->name ?? 'Desconocido'))))
+            ->map(fn($group) => [
+                'name' => trim($group->first()->product->name ?? 'Desconocido'),
+                'quantity' => $group->sum(fn($sale) => $sale->quantity ?? 1),
+            ])
+            ->sortByDesc('quantity')
+            ->take(5)
+            ->values();
     }
 
     public function calcularNumVentas($sales, $salesPrevMonth = null)
     {
         $numActual = $this->contarVentasTotales($sales);
+        $top = $this->obtenerProductosMasVendidos($sales);
 
         $salesNum = [
             'quantity' => $numActual,
-            'product' => $this->obtenerProductoMasVendido($sales),
+            'product' => $top->first() ?? ['name' => 'Ninguno', 'quantity' => 0],
+            'top' => $top,
         ];
 
         if ($salesPrevMonth) {
             $numPrev = $this->contarVentasTotales($salesPrevMonth);
-            $salesNum['variacion_mes'] = round(
-                $this->calcularVariacionPorcentual($numActual, $numPrev),
-                2
-            );
+            $salesNum['variacion_mes'] = $this->calcularVariacionPorcentual($numActual, $numPrev);
         } else {
-            $salesNum['variacion_mes'] = 0;
+            $salesNum['variacion_mes'] = null;
         }
 
         return $salesNum;
@@ -162,7 +161,7 @@ class DataController extends Controller
 
         $now = Carbon::now();
         $currentMonth = $now->format('Y-m');
-        $previousMonth = $now->copy()->subMonth()->format('Y-m');
+        $previousMonth = $now->copy()->subMonthNoOverflow()->format('Y-m');
 
         return in_array($month, [$currentMonth, $previousMonth]);
     }
@@ -171,14 +170,12 @@ class DataController extends Controller
 
     private function obtenerVentasPorMes($userId, $month, $yearOnly = null)
     {
-        $query = Sale::with(['product.purchase' => function ($query) {
-            $query->with('products');
-        }])->where('user_id', $userId);
+        $query = Sale::with('product.purchase')->where('user_id', $userId);
 
         if ($month && $month !== 'total') {
             $start = Carbon::parse($month . '-01')->startOfMonth();
             $end = Carbon::parse($month . '-01')->endOfMonth();
-            $query->whereBetween('sale_date', [$start, $end]);
+            $query->whereBetween('sale_date', [$start->toDateString(), $end->toDateString()]);
         } elseif ($yearOnly) {
             $query->whereYear('sale_date', $yearOnly);
         }
@@ -196,12 +193,21 @@ class DataController extends Controller
         $startPrev = $start->copy()->subMonth()->startOfMonth();
         $endPrev = $start->copy()->subMonth()->endOfMonth();
 
-        return Sale::with(['product.purchase' => function ($query) {
-            $query->with('products');
-        }])
+        return Sale::with('product.purchase')
             ->where('user_id', $userId)
-            ->whereBetween('sale_date', [$startPrev, $endPrev])
+            ->whereBetween('sale_date', [$startPrev->toDateString(), $endPrev->toDateString()])
             ->get();
+    }
+
+    private function agruparVentasPorDia($sales)
+    {
+        return $sales->groupBy(fn ($sale) => (string) $sale->sale_date)
+            ->map(fn ($group, $date) => [
+                'sale_date' => $date,
+                'quantity' => (int) $group->sum('quantity'),
+            ])
+            ->sortKeys()
+            ->values();
     }
 
     // ==================== ENDPOINT PRINCIPAL ====================
@@ -243,7 +249,8 @@ class DataController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $sales,
+                // Units sold per day: all the chart needs (not the raw sales)
+                'data' => $this->agruparVentasPorDia($sales),
                 'ingresos' => $ingresos,
                 'numeroVentas' => $quantitySales,
                 'stockTotal' => $stockTotal
@@ -265,9 +272,10 @@ class DataController extends Controller
 
     public function calcularDatosStock($user)
     {
-        $purchases = Purchase::with('products')
+        $purchases = Purchase::with('products.purchase')
             ->where('user_id', $user->id)
             ->get();
+        $this->precargarUnidadesLotes($purchases->pluck('id'));
         $data['valor_stock'] = $purchases->sum(function ($purchase) {
             return $purchase->products->sum(function ($product) {
                 return $product->quantity * $this->obtenerCostoRealProducto($product);

@@ -1,0 +1,19 @@
+/* ApexCharts builds its tooltip outside Angular, so its style is global */
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-pop);
+}
+
+.chart-tip {
+  display: grid;
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+
+  strong {
+    color: var(--text);
+    font-size: var(--fs-lg);
+  }
+}

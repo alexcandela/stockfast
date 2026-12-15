@@ -1,262 +1,149 @@
-<div class="addlotecontainer">
-    <div class="addlotecontainer-title">
-        <div class="bigtitle">
-            <img src="assets/icons/addicon.svg" alt="add-icon">
-            <h3>Añadir Lote</h3>
-        </div>
-        <div class="addlotecontainer-title-buttons">
-            <button class="lotebtn">Cancelar</button>
-            <button class="lotebtn" (click)="addLote()">Añadir</button>
-        </div>
+<div class="page">
+  <header class="page-head">
+    <h1>Añadir lote</h1>
+    <div class="form-actions">
+      <a class="btn" routerLink="/stock">Cancelar</a>
+      <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="saveLot()"><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span> Guardar lote</button>
     </div>
-    <div class="addlotecontainer-cont">
-        <div class="addlotecontainer-cont-producto">
-            <form class="card formproduct" [formGroup]="productForm">
+  </header>
 
-                <div class="minititle formproduct-title">
-                    <img src="assets/icons/info.svg" alt="product-icon">
-                    <h4>Producto</h4>
-                </div>
+  <div class="columns fill">
+    <form class="card product-form" [formGroup]="productForm" (ngSubmit)="addProduct()">
+      <header class="card-head"><h2><span class="ico" style="--ico: url(/assets/icons/add.svg)"></span> Nuevo producto</h2></header>
+      <div class="card-body">
+        <label class="field">
+          <span class="label">Nombre</span>
+          <input type="text" formControlName="name" placeholder="Ej. Zapatillas Nike">
+          @if (productForm.controls.name.touched && productForm.controls.name.invalid) {
+          <span class="field-error">Escribe el nombre (máximo 100 caracteres)</span>
+          }
+        </label>
 
-                <div class="forminputs">
-
-                    <!-- Nombre -->
-                    <div class="forminputs-section1">
-                        <div class="input">
-                            <label for="name">Nombre</label>
-                            <input type="text" id="name" formControlName="name" placeholder="Ej. Zapatillas Nike">
-                            <div class="errorMessageContainer">
-                                @if (productForm.get('name')?.touched && productForm.get('name')?.errors?.['required'])
-                                {
-                                <small class="errorMessage">El nombre no puede estar vacío</small>
-                                }
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Talla -->
-                    <div class="forminputs-section-size">
-                        <div class="size-header">
-                            <label>Talla</label>
-                            @if (productForm.get('size')?.value) {
-                            <span class="size-selected-badge">{{ productForm.get('size')?.value }}</span>
-                            }
-                        </div>
-                        <div class="size-selector">
-                            <div class="size-group">
-                                <span class="size-group-label">Calzado</span>
-                                <div class="size-options">
-                                    @for (talla of tallasCalzado; track talla) {
-                                    <span (click)="seleccionarTalla(talla)"
-                                        [class.selected]="productForm.get('size')?.value === talla">
-                                        {{ talla }}
-                                    </span>
-                                    }
-                                </div>
-                            </div>
-                            <div class="size-group">
-                                <span class="size-group-label">Ropa</span>
-                                <div class="size-options">
-                                    @for (talla of tallasRopa; track talla) {
-                                    <span (click)="seleccionarTalla(talla)"
-                                        [class.selected]="productForm.get('size')?.value === talla">
-                                        {{ talla }}
-                                    </span>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-
-                        <button class="size-clear-btn" type="button" (click)="seleccionarTalla(null)">
-                            <img src="assets/icons/delete.svg" alt="delete" class="deletesize">
-                            Quitar talla
-                        </button>
-
-                    </div>
-
-                    <!-- Precios y cantidad -->
-                    <div class="forminputs-section2">
-                        <div class="input">
-                            <label for="purchase_price">Precio Unidad</label>
-                            <div class="input-prefix-wrapper">
-                                <span class="input-prefix">€</span>
-                                <input type="number" id="purchase_price" placeholder="0.00"
-                                    formControlName="purchase_price">
-                            </div>
-                            <div class="errorMessageContainer">
-                                @if (productForm.get('purchase_price')?.touched &&
-                                productForm.get('purchase_price')?.errors?.['required']) {
-                                <small class="errorMessage">No puede estar vacío</small>
-                                } @else if (productForm.get('purchase_price')?.touched &&
-                                productForm.get('purchase_price')?.errors?.['min']) {
-                                <small class="errorMessage">Error</small>
-                                }
-                            </div>
-                        </div>
-                        <div class="input">
-                            <label for="estimated_sale_price">Venta Estimada</label>
-                            <div class="input-prefix-wrapper">
-                                <span class="input-prefix">€</span>
-                                <input type="number" id="estimated_sale_price" placeholder="0.00"
-                                    formControlName="estimated_sale_price">
-                            </div>
-                            <div class="errorMessageContainer">
-                                @if (productForm.get('estimated_sale_price')?.touched &&
-                                productForm.get('estimated_sale_price')?.errors?.['required']) {
-                                <small class="errorMessage">No puede estar vacío</small>
-                                } @else if (productForm.get('estimated_sale_price')?.touched &&
-                                productForm.get('estimated_sale_price')?.errors?.['min']) {
-                                <small class="errorMessage">Error</small>
-                                }
-                            </div>
-                        </div>
-                        <div class="input">
-                            <label for="quantity">Cantidad</label>
-                            <input type="number" id="quantity" placeholder="1" formControlName="quantity">
-                            <div class="errorMessageContainer">
-                                @if (productForm.get('quantity')?.touched &&
-                                productForm.get('quantity')?.errors?.['required']) {
-                                <small class="errorMessage">No puede estar vacío</small>
-                                } @else if (productForm.get('quantity')?.touched &&
-                                productForm.get('quantity')?.errors?.['min']) {
-                                <small class="errorMessage">Error</small>
-                                }
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Categoría -->
-                    <div class="forminputs-section3">
-                        <div class="categorias">
-                            <label for="categoria">Categoría</label>
-                            <div class="categorias-categoryselector">
-                                @for (categoria of categorias; track $index) {
-                                <span (click)="seleccionarCategoria(categoria.id)"
-                                    [class.selected]="productForm.get('category_id')?.value === categoria.id">
-                                    {{ categoria.nombre }}
-                                </span>
-                                }
-                            </div>
-                            <div class="errorMessageContainer">
-                                @if (productForm.get('category_id')?.touched &&
-                                productForm.get('category_id')?.errors?.['required']) {
-                                <small class="errorMessage">No se ha seleccionado ninguna categoría</small>
-                                }
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Botón añadir producto -->
-                <div class="formproduct-footer">
-                    <button class="addproductbtn" type="button" (click)="addProduct()">
-                        <img src="assets/icons/whitearrow.svg" alt="arrow-icon">
-                        <span>Añadir producto</span>
-                    </button>
-                </div>
-
-            </form>
-            <!-- <div class="card"></div> -->
+        <div class="form-grid prices">
+          <label class="field">
+            <span class="label">Compra/ud. (€)</span>
+            <input type="number" step="0.01" inputmode="decimal" formControlName="purchase_price" placeholder="0,00">
+            @if (productForm.controls.purchase_price.touched && productForm.controls.purchase_price.invalid) {
+            <span class="field-error">Escribe el precio</span>
+            }
+          </label>
+          <label class="field">
+            <span class="label">Venta est. (€)</span>
+            <input type="number" step="0.01" inputmode="decimal" formControlName="estimated_sale_price"
+              placeholder="0,00">
+            @if (productForm.controls.estimated_sale_price.touched && productForm.controls.estimated_sale_price.invalid)
+            {
+            <span class="field-error">Escribe el precio</span>
+            }
+          </label>
+          <label class="field">
+            <span class="label">Cantidad</span>
+            <input type="number" inputmode="numeric" formControlName="quantity" placeholder="1">
+            @if (productForm.controls.quantity.touched && productForm.controls.quantity.invalid) {
+            <span class="field-error">Mínimo 1</span>
+            }
+          </label>
         </div>
-        <div class="addlotecontainer-cont-lote lote">
-            <div class="lote-listcontainer card">
-                <div class="lote-listcontainer-types">
-                    <div class="typetitle">
-                        <span>Nombre</span>
-                        <img src="assets/icons/sort.svg" alt="sort-icon">
-                    </div>
-                    <div class="typetitle">
-                        <span>Cantidad</span>
-                        <img src="assets/icons/sort.svg" alt="sort-icon">
-                    </div>
-                    <div class="typetitle">
-                        <span>Categoria</span>
-                        <img src="assets/icons/sort.svg" alt="sort-icon">
-                    </div>
-                    <div class="typetitle">
-                        <span>Talla</span>
-                        <img src="assets/icons/sort.svg" alt="sort-icon">
-                    </div>
-                    <div class="typetitle">
-                        <span>Coste</span>
-                        <img src="assets/icons/sort.svg" alt="sort-icon">
-                    </div>
-                    <div class="typetitle">
-                        <span>V.Estimada</span>
-                        <img src="assets/icons/sort.svg" alt="sort-icon">
-                    </div>
-                    <div class="typetitle"></div>
-                </div>
-                <div class="lote-listcontainer-list">
-                    <div class="listscroll">
-                        @for (product of products; track $index) {
-                        <app-productlote-component [product]="product" (eliminar)="eliminarProducto($index)" />
-                        } @empty {
-                        <div class="emptylist">
-                            <img src="assets/icons/info.svg" alt="info-icon">
-                            <p>La lista esta vacía</p>
-                        </div>
-                        }
-                    </div>
-                </div>
-            </div>
-            <form class="loteform card" [formGroup]="purchaseForm">
-                <div class="minititle loteform-title">
-                    <img src="assets/icons/info.svg" alt="product-icon">
-                    <h4>Lote</h4>
-                </div>
-                <div class="forminputs">
-                    <div class="input">
-                        <label for="supplier_name">Proveedor</label>
-                        <input type="text" id="supplier_name" formControlName="supplier_name">
-                        <div class="errorMessageContainer">
-                        </div>
-                    </div>
-                    <div class="input">
-                        <label for="shipping_agency">Agencía Envío</label>
-                        <input type="text" id="shipping_agency" formControlName="shipping_agency">
-                        <div class="errorMessageContainer">
 
-                        </div>
-                    </div>
-                    <div class="input">
-                        <label for="shipping_cost">Gastos Envío</label>
-                        <input type="number" id="shipping_cost" placeholder="0.00" formControlName="shipping_cost">
-                        <div class="errorMessageContainer">
-                            @if (purchaseForm.get('shipping_cost')?.touched &&
-                            purchaseForm.get('shipping_cost')?.errors?.['required']) {
-                            <small class="errorMessage">
-                                Obligatorio
-                            </small>
-                            } @else if (purchaseForm.get('shipping_cost')?.touched &&
-                            purchaseForm.get('shipping_cost')?.errors?.['min']) {
-                            <small class="errorMessage">
-                                Error
-                            </small>
-                            }
-                        </div>
-                    </div>
-                    <div class="input">
-                        <label for="purchase_date">Fecha Compra</label>
-                        <input type="date" id="purchase_date" formControlName="purchase_date">
-                        <div class="errorMessageContainer">
-                            @if (purchaseForm.get('purchase_date')?.touched &&
-                            purchaseForm.get('purchase_date')?.errors?.['required']) {
-                            <small class="errorMessage">
-                                Obligatorio
-                            </small>
-                            }
-                            @else if (purchaseForm.get('purchase_date')?.touched &&
-                            purchaseForm.get('purchase_date')?.errors?.['fechaFutura']) {
-                            <small class="errorMessage">
-                                Error
-                            </small>
-                            }
-                        </div>
-                    </div>
-                </div>
-            </form>
+        <div class="field" role="group" aria-labelledby="category-label">
+          <span class="label" id="category-label">Categoría</span>
+          <div class="chips">
+            @for (category of categories; track category.id) {
+            <button type="button" class="chip" [class.selected]="productForm.controls.category_id.value === category.id"
+              [attr.aria-pressed]="productForm.controls.category_id.value === category.id"
+              (click)="productForm.controls.category_id.setValue(category.id)"><span class="ico" [style.--ico]="category.icon"></span>{{ category.name }}</button>
+            }
+          </div>
+          @if (productForm.controls.category_id.touched && productForm.controls.category_id.invalid) {
+          <span class="field-error">Elige una categoría</span>
+          }
         </div>
+
+        @for (group of sizeGroups; track group.label) {
+        <div class="field" role="group" [attr.aria-label]="'Talla de ' + group.label">
+          <span class="label">Talla · {{ group.label }} <span class="muted">(opcional)</span></span>
+          <div class="chips">
+            @for (size of group.sizes; track size) {
+            <button type="button" class="chip" [class.selected]="productForm.controls.size.value === size"
+              [attr.aria-pressed]="productForm.controls.size.value === size" (click)="toggleSize(size)">{{ size
+              }}</button>
+            }
+          </div>
+        </div>
+        }
+
+      </div>
+      <footer class="card-foot">
+        <button type="submit" class="btn btn-block"><span class="ico" style="--ico: url(/assets/icons/plus.svg)"></span> Añadir al lote</button>
+      </footer>
+    </form>
+
+    <div class="lot">
+      <form class="card" [formGroup]="purchaseForm">
+        <header class="card-head"><h2><span class="ico" style="--ico: url(/assets/icons/truck.svg)"></span> Datos de la compra</h2></header>
+        <div class="card-body form-grid">
+          <label class="field">
+            <span class="label">Proveedor</span>
+            <input type="text" formControlName="supplier_name" maxlength="100">
+          </label>
+          <label class="field">
+            <span class="label">Agencia de envío</span>
+            <input type="text" formControlName="shipping_agency" maxlength="100">
+          </label>
+          <label class="field">
+            <span class="label">Gastos de envío (€)</span>
+            <input type="number" step="0.01" inputmode="decimal" formControlName="shipping_cost" placeholder="0,00">
+            @if (purchaseForm.controls.shipping_cost.touched && purchaseForm.controls.shipping_cost.invalid) {
+            <span class="field-error">Obligatorio; pon 0 si fue gratis</span>
+            }
+          </label>
+          <label class="field">
+            <span class="label">Fecha de compra</span>
+            <input type="date" formControlName="purchase_date">
+            @if (purchaseForm.controls.purchase_date.touched && purchaseForm.controls.purchase_date.errors; as errors) {
+            <span class="field-error">{{ errors['fechaFutura'] ? 'La fecha no puede ser futura' : 'Elige una fecha'
+              }}</span>
+            }
+          </label>
+        </div>
+      </form>
+
+      <section class="card card-list">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/layers.svg)"></span> Productos del lote</h2>
+          <span class="badge">{{ products().length }}</span>
+        </header>
+        @if (products().length) {
+        <div class="table-wrap">
+          <table class="table table-stack">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Talla</th>
+                <th class="right">Cantidad</th>
+                <th class="right">Compra/ud.</th>
+                <th class="right">Venta est.</th>
+                <th><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of products(); track $index) {
+              <tr app-productlote-component class="row" [product]="product" (removed)="removeProduct($index)"></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <p class="empty">Los productos que añadas aparecerán aquí.</p>
+        }
+        <dl class="summary">
+          <div><dt>Unidades</dt><dd>{{ summary().units }}</dd></div>
+          <div><dt>Productos</dt><dd>{{ summary().cost | eur }}</dd></div>
+          <div><dt>Envío por unidad</dt><dd>{{ summary().shippingPerUnit | eur }}</dd></div>
+          <div><dt>Coste total</dt><dd>{{ summary().total | eur }}</dd></div>
+        </dl>
+      </section>
     </div>
+  </div>
 </div>

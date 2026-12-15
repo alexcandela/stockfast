@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Stockfastpropage } from './stockfastpropage';
+import { TEST_PROVIDERS } from '../../../testing/providers';
 
 describe('Stockfastpropage', () => {
   let component: Stockfastpropage;
@@ -8,7 +9,8 @@ describe('Stockfastpropage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Stockfastpropage]
+      imports: [Stockfastpropage],
+      providers: TEST_PROVIDERS,
     })
     .compileComponents();
 

@@ -1,137 +1,22 @@
-.allbuscador {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 10px;
-}
-
-.buscador {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  padding: 12px 16px;
-  gap: 12px;
-  border-radius: 12px;
-  background: rgba(26, 26, 26, 0.4);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s ease;
-
-  &:focus-within {
-    border-color: rgba(139, 92, 246, 0.6);
-    background: rgba(26, 26, 26, 0.5);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1),
-                0 6px 20px rgba(0, 0, 0, 0.4);
-    transform: translateY(-1px);
-
-    .buscador-img img {
-      filter: brightness(0) invert(1);
-      transform: scale(1.1);
-    }
-
-    .buscador-input {
-      color: #ffffff;
-    }
-
-    .buscador-input::placeholder {
-      color: rgba(139, 92, 246, 0.5);
-    }
-  }
-
-  &:hover {
-    border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(26, 26, 26, 0.45);
-  }
-
-  &-img {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transition: all 0.3s ease;
-
-    @media (max-width: 768px) {
-      display: none;
-    }
-
-    img {
-      width: 20px;
-      height: 20px;
-      filter: brightness(0) invert(0.6);
-      transition: all 0.3s ease;
-    }
-  }
-
-  &-input {
-    font-weight: 400;
-    font-size: 14px;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.9);
-    transition: color 0.3s ease;
-    width: 100%;
-
-    &::placeholder {
-      color: rgba(255, 255, 255, 0.4);
-      transition: color 0.3s ease;
-    }
-
-    &:focus::placeholder {
-      color: rgba(139, 92, 246, 0.5);
-    }
-  }
-}
-
-.filter {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 12px;
-  min-width: 48px;
-  cursor: pointer;
-  border-radius: 12px;
-  background: rgba(26, 26, 26, 0.4);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s ease;
+:host {
   position: relative;
-  overflow: hidden;
+  flex: 0 1 340px;
+  min-width: 200px;
+}
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.05);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
+.ico {
+  position: absolute;
+  top: 50%;
+  left: var(--sp-3);
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--text-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
 
-  &:hover {
-    border-color: rgba(139, 92, 246, 0.6);
-    background: rgba(26, 26, 26, 0.5);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1),
-                0 6px 20px rgba(0, 0, 0, 0.4);
-    transform: translateY(-1px);
-
-    &::before {
-      opacity: 1;
-    }
-
-    img {
-      filter: brightness(0) invert(1);
-    }
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  img {
-    width: 20px;
-    height: 20px;
-    filter: brightness(0) invert(0.6);
-    transition: all 0.3s ease;
-  }
+.toolbar .control,
+.control {
+  width: 100%;
+  padding-left: 2.25rem;
 }

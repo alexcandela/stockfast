@@ -1,53 +1,210 @@
-// Diseño mejorado para la clase .card con glassmorphism y degradado sutil
-.card {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.9) 0%,
-    rgba(245, 248, 255, 0.85) 50%,
-    rgba(235, 242, 255, 0.9) 100%
-  );
-  border-radius: 16px;
-  box-shadow:
-    0 8px 32px rgba(31, 38, 135, 0.15),
-    0 4px 12px rgba(0, 0, 0, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.5),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.03);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(12px) saturate(180%);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
+@use '../abstracts/mixins' as *;
 
-  // Capa de textura mate sutil
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background:
-      radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
-      radial-gradient(circle at 80% 70%, rgba(200, 220, 255, 0.1) 0%, transparent 50%);
-    pointer-events: none;
-    opacity: 0.6;
+/* Panel: the only container in the app. Border, no shadow. */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  &-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--sp-4) var(--sp-5);
+    border-bottom: 1px solid var(--border);
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-size: var(--fs-lg);
+      font-weight: 600;
+
+      .ico {
+        color: var(--accent-text);
+      }
+    }
+  }
+
+  &-body {
+    padding: var(--sp-5);
   }
 }
 
-// Asegurar que los dropdowns de select estén por encima
-.cdk-overlay-container,
-.mat-select-panel,
-.ng-dropdown-panel,
-.p-dropdown-panel {
-  z-index: 1000 !important;
+/* List card: fixed toolbar, and only the rows scroll */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  > * {
+    flex: none;
+  }
+
+  > .table-wrap,
+  > .empty {
+    flex: 1;
+    min-height: 0;
+  }
+
+  > .table-wrap {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+
+    > .empty {
+      flex: 1;
+    }
+  }
 }
 
-// Estilos globales para cards
-.card {
-  background: rgba(26, 26, 26, 0.4);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+/* KPI strip: one card split in cells */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.kpi {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: var(--sp-5) var(--sp-6);
+  background: var(--surface);
+
+  /* Icon tile in the corner; --ico like .ico */
+  &-ico {
+    position: absolute;
+    top: 10px;
+    right: var(--sp-3);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+
+    .ico {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+
+    &.up {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    @include mobile {
+      top: 6px;
+      right: var(--sp-2);
+      width: 26px;
+      height: 26px;
+
+      .ico {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+    }
+  }
+
+  &-label {
+    font-size: var(--fs-md);
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  &-value {
+    // As big as the cell allows: 12 characters (+15.673,41 €) always fit
+    font-size: clamp(1.1rem, 14.5cqi, 2.4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &.positive {
+      text-shadow: var(--neon-glow);
+    }
+  }
+
+  /* The main figures, a little bigger */
+  &-lg &-value {
+    font-size: clamp(1.1rem, 16cqi, 2.75rem);
+  }
+
+  &-note {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 1.375rem;
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+  }
+
+  /* Leaves room for the list on phones and short windows */
+  @include mobile {
+    padding: var(--sp-2) var(--sp-4);
+  }
+
+  @include short {
+    padding-block: var(--sp-2);
+
+    .kpi-ico {
+      top: 5px;
+      width: 28px;
+      height: 28px;
+    }
+  }
+}
+
+/* Pages with a list: the notes give their room to the rows */
+.page:has(> .card-list) .kpi-note {
+  @include mobile {
+    display: none;
+  }
+}
+
+/* Label / amount rows */
+.rows {
+  display: grid;
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding: var(--sp-3) 0;
+
+    + div {
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--text-2);
+
+    .ico {
+      width: 1.05rem;
+      height: 1.05rem;
+      color: var(--text-3);
+    }
+  }
+
+  dd {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
 }

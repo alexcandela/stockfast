@@ -1,23 +1,38 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 
+import { Authservice } from '../../core/services/authservice';
 import { SettingsService } from '../../core/services/settings-service';
 import { NotificationService } from '../../core/services/notification-service';
 
 @Component({
   selector: 'app-ajustes-component',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './ajustes-component.html',
   styleUrls: ['./ajustes-component.scss'],
 })
 export class AjustesComponent implements OnInit {
   profileForm: FormGroup;
   passwordForm: FormGroup;
-  notificationForm: FormGroup;
-  loading = false;
-  activeSection = 'perfil';
+
+  readonly saving = signal(false);
+  readonly activeSection = signal('perfil');
+  readonly sections = [
+    { id: 'perfil', label: 'Perfil', icon: 'url(/assets/icons/user.svg)' },
+    { id: 'seguridad', label: 'Seguridad', icon: 'url(/assets/icons/shield.svg)' },
+    { id: 'plan', label: 'Plan y facturación', icon: 'url(/assets/icons/card.svg)' },
+  ];
+
+  readonly isPro = inject(Authservice).getUserPlan()?.toLowerCase() === 'pro';
+  readonly features = [
+    { label: 'Stock, lotes y ventas', included: true },
+    { label: 'Beneficio de cada venta', included: true },
+    { label: 'Estadísticas por producto y por lote', included: this.isPro },
+    { label: 'Resumen de cualquier mes', included: this.isPro },
+  ];
 
   constructor(
     private fb: FormBuilder,
@@ -54,15 +69,6 @@ export class AjustesComponent implements OnInit {
       },
       { validators: this.passwordMatchValidator }
     );
-
-    // Formulario de notificaciones
-    this.notificationForm = this.fb.group({
-      email_notifications: [true],
-      push_notifications: [true],
-      sales_notifications: [true],
-      stock_alerts: [true],
-      marketing_emails: [false],
-    });
   }
 
   ngOnInit(): void {
@@ -84,7 +90,6 @@ export class AjustesComponent implements OnInit {
 
   /**
    * Cargar datos del usuario
-   * TODO: Implementar llamada al servicio para obtener datos del usuario
    */
   loadUserData(): void {
     this.settingsService.getUserData().subscribe({
@@ -98,6 +103,7 @@ export class AjustesComponent implements OnInit {
         });
       },
       error: (error) => {
+        this.notificationService.error('Error al cargar tus datos');
         console.error('Error al cargar datos del usuario:', error);
       },
     });
@@ -105,7 +111,6 @@ export class AjustesComponent implements OnInit {
 
   /**
    * Actualizar perfil del usuario
-   * TODO: Implementar llamada al servicio para actualizar perfil
    */
   updateProfile(): void {
     this.profileForm.markAllAsTouched();
@@ -113,8 +118,9 @@ export class AjustesComponent implements OnInit {
     if (this.profileForm.valid) {
       const profileData = this.profileForm.value;
 
-      this.settingsService.updateUserProfile(profileData).subscribe({
-        next: (response) => {
+      this.saving.set(true);
+      this.settingsService.updateUserProfile(profileData).pipe(finalize(() => this.saving.set(false))).subscribe({
+        next: () => {
           this.notificationService.success('Perfil actualizado correctamente');
         },
         error: (error) => {
@@ -146,7 +152,6 @@ export class AjustesComponent implements OnInit {
 
   /**
    * Cambiar contraseña
-   * TODO: Implementar llamada al servicio para cambiar contraseña
    */
   changePassword(): void {
     if (this.passwordForm.valid) {
@@ -155,8 +160,9 @@ export class AjustesComponent implements OnInit {
         new_password: this.passwordForm.value.new_password,
       };
 
-      this.settingsService.updateUserPassword(passwordData).subscribe({
-        next: (response) => {
+      this.saving.set(true);
+      this.settingsService.updateUserPassword(passwordData).pipe(finalize(() => this.saving.set(false))).subscribe({
+        next: () => {
           this.notificationService.success('Contraseña actualizada correctamente');
           this.passwordForm.reset();
         },
@@ -171,32 +177,7 @@ export class AjustesComponent implements OnInit {
         },
       });
     } else {
-      this.markFormGroupTouched(this.passwordForm);
-    }
-  }
-
-  /**
-   * Actualizar preferencias de notificaciones
-   * TODO: Implementar llamada al servicio para actualizar notificaciones
-   */
-  updateNotifications(): void {
-    const notificationData = this.notificationForm.value;
-    console.log('updateNotifications() - Datos preparados:', notificationData);
-    alert('Preferencias de notificaciones actualizadas (simulado)');
-  }
-
-  /**
-   * Eliminar cuenta del usuario
-   * TODO: Implementar llamada al servicio para eliminar cuenta
-   */
-  deleteAccount(): void {
-    const confirmDelete = confirm(
-      '¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.'
-    );
-
-    if (confirmDelete) {
-      console.log('deleteAccount() - Eliminación solicitada');
-      alert('Cuenta eliminada correctamente (simulado)');
+      this.passwordForm.markAllAsTouched();
     }
   }
 
@@ -209,25 +190,9 @@ export class AjustesComponent implements OnInit {
     return password === confirmPassword ? null : { passwordMismatch: true };
   }
 
-  /**
-   * Cambiar la sección activa en la navegación
-   */
-  setActiveSection(section: string): void {
-    this.activeSection = section;
-    console.log('Sección activa:', section);
-  }
-
-  /**
-   * Helper: Marcar todos los campos del formulario como touched para mostrar errores
-   */
-  private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach((key) => {
-      const control = formGroup.get(key);
-      control?.markAsTouched();
-
-      if (control instanceof FormGroup) {
-        this.markFormGroupTouched(control);
-      }
-    });
+  /** Field with an error the user should already see. */
+  invalid(form: FormGroup, field: string): boolean {
+    const control = form.get(field);
+    return !!control?.touched && control.invalid;
   }
 }

@@ -1,110 +1,27 @@
-.usercomponent {
+:host {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.avatar {
+  flex: none;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 12px;
-  padding: 5px 10px;
-  border-radius: 12px;
-  
-  // Glassmorphism
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 700;
+  text-transform: uppercase;
+}
 
-  // Efecto hover
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.05);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.18);
-
-    &::before {
-      opacity: 1;
-    }
-
-    .user-icon {
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-    }
-  }
-
-  &-info {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 12px;
-    align-items: center;
-    min-width: 0; // Importante para que el ellipsis funcione
-
-    .user-icon {
-      width: 25px;
-      height: 25px;
-      border-radius: 5px;
-      border: 1px solid rgba(139, 92, 246, 0.3);
-      transition: all 0.3s ease;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    &-name {
-      display: flex;
-      align-items: center;
-      font-size: 14px;
-      font-weight: 600;
-      margin: 0;
-      color: rgba(255, 255, 255, 0.95);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      letter-spacing: -0.2px;
-      transition: color 0.3s ease;
-    }
-  }
-
-  .logout-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
-    padding: 5px;
-    background: rgba(239, 68, 68, 0.15);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    flex-shrink: 0;
-
-    .logout-icon {
-      width: 15px;
-      height: 15px;
-      filter: brightness(0) invert(0.5) sepia(1) saturate(5) hue-rotate(330deg);
-      transition: all 0.3s ease;
-    }
-
-    &:hover {
-      background: rgba(239, 68, 68, 0.25);
-      border-color: rgba(239, 68, 68, 0.5);
-      transform: translateY(-1px);
-
-      .logout-icon {
-        filter: brightness(0) invert(1);
-        transform: rotate(-10deg);
-      }
-    }
-
-    &:active {
-      transform: translateY(0);
-    }
-  }
+.name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
 }

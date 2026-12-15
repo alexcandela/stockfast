@@ -1,215 +1,88 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  signal,
-  WritableSignal,
-  OnChanges,
-  SimpleChanges,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-
+import { DatePipe } from '@angular/common';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { categoryIcon } from '../../core/constants/categories';
+import { Sale } from '../../core/interfaces/sale';
 import { Venta } from '../../core/interfaces/venta';
-import { CustomValidators } from '../../core/validators/custom-validators';
-import { SaleService } from '../../core/services/sale-service';
+import { Reveal } from '../../core/directives/reveal';
+import { EurPipe, PctPipe } from '../../core/pipes/format-pipes';
 import { NotificationService } from '../../core/services/notification-service';
+import { SaleService } from '../../core/services/sale-service';
+import { CustomValidators } from '../../core/validators/custom-validators';
 
+/** Sales table row with its inline forms: edit and delete. */
 @Component({
-  selector: 'app-venta-item',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  selector: 'tbody[app-venta-item]',
+  imports: [FormsModule, ReactiveFormsModule, Reveal, DatePipe, EurPipe, PctPipe],
   templateUrl: './venta-item.html',
-  styleUrl: './venta-item.scss',
 })
-export class VentaItem implements OnChanges {
-  @Input() venta!: Venta;
-  @Output() deleteVentaFromArray = new EventEmitter<number>();
-  @Output() updateVentaInArray = new EventEmitter<Venta>();
+export class VentaItem {
+  private readonly fb = inject(FormBuilder);
+  private readonly saleService = inject(SaleService);
+  private readonly notificationService = inject(NotificationService);
 
-  show: WritableSignal<boolean> = signal(false);
-  activeForm = signal<'edit' | 'delete' | null>(null);
+  readonly venta = input.required<Venta>();
+  readonly categoryIcon = categoryIcon;
+  readonly removed = output<number>();
+  readonly updated = output<Venta>();
 
-  deleteForm: FormGroup;
-  editForm: FormGroup;
+  readonly activeForm = signal<'edit' | 'delete' | null>(null);
+  readonly saving = signal(false);
 
-  constructor(
-    private fb: FormBuilder,
-    private saleService: SaleService,
-    private notificationService: NotificationService
-  ) {
-    this.deleteForm = this.fb.group({
-      venta_id: ['', Validators.required],
-    });
+  readonly editForm = this.fb.group({
+    sale_price: [null as number | null, [Validators.required, Validators.min(0)]],
+    quantity: [null as number | null, [Validators.required, Validators.min(1)]],
+    sale_date: ['', [Validators.required, CustomValidators.fechaAnteriorValidator()]],
+  });
 
-    this.editForm = this.fb.group({
-      sale_price: ['', [Validators.required, Validators.min(0)]],
-      quantity: ['', [Validators.required, Validators.min(1)]],
-      sale_date: ['', [Validators.required, CustomValidators.fechaAnteriorValidator()]],
-    });
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['venta'] && this.venta) {
-      this.loadVentaData();
-    }
-  }
-
-  loadVentaData(): void {
-    this.editForm.patchValue({
-      sale_price: this.venta.sale_price,
-      quantity: this.venta.quantity,
-      sale_date: this.venta.sale_date,
-    });
-  }
-
-  toggleForm(formType: 'edit' | 'delete' | null) {
-    if (this.activeForm() === formType) {
+  toggleForm(form: 'edit' | 'delete') {
+    if (this.activeForm() === form) {
       this.activeForm.set(null);
-      this.show.set(false);
-    } else {
-      this.activeForm.set(formType);
-      this.show.set(true);
-
-      if (formType === 'edit') {
-        this.loadVentaData();
-      }
+      return;
     }
+    const { sale_price, quantity, sale_date } = this.venta();
+    this.editForm.reset({ sale_price, quantity, sale_date: `${sale_date}`.slice(0, 10) });
+    this.activeForm.set(form);
   }
 
-  onEdit(): void {
-    this.toggleForm('edit');
-  }
-
-  onDelete(): void {
-    this.toggleForm('delete');
-  }
-
-  /**
-   * Eliminar una venta
-   * TODO: Implementar llamada al servicio para eliminar venta
-   */
-  deleteVenta(ventaId: number): void {
-    // TODO: Implementar la lógica de eliminación
-    this.saleService.deleteSale(ventaId).subscribe({
-      next: (res) => {
+  deleteVenta() {
+    this.saving.set(true);
+    this.saleService.deleteSale(this.venta().id).subscribe({
+      next: () => {
         this.notificationService.success('Venta eliminada correctamente');
-        this.deleteVentaFromArray.emit(ventaId);
-        this.activeForm.set(null);
-        this.show.set(false);
+        this.removed.emit(this.venta().id);
       },
-      error: (err) => {
-        this.notificationService.error('Error al eliminar la venta');
-      },
+      error: () => this.fail('Error al eliminar la venta'),
     });
-    this.deleteVentaFromArray.emit(ventaId);
-    this.activeForm.set(null);
-    this.show.set(false);
   }
 
-  /**
-   * Editar una venta
-   * TODO: Implementar llamada al servicio para editar venta
-   */
-  editSale(): void {
+  editSale() {
     if (this.editForm.invalid) {
       this.editForm.markAllAsTouched();
       return;
     }
+    const changes = this.editForm.getRawValue() as unknown as Partial<Sale>;
 
-    // Solo los 3 campos que se envían al backend
-    const updateData = {
-      sale_price: this.editForm.value.sale_price,
-      quantity: this.editForm.value.quantity,
-      sale_date: this.editForm.value.sale_date,
-    };
-
-    // TODO: Implementar la lógica de edición
-    this.saleService.updateSale(this.venta.id!, updateData).subscribe({
+    this.saving.set(true);
+    this.saleService.updateSale(this.venta().id, changes).subscribe({
       next: (res) => {
-        this.notificationService.success('Venta actualizada correctamente');
-        // El backend devuelve la venta completa con beneficios recalculados
-        this.updateVentaInArray.emit(res.venta);
+        this.saving.set(false);
         this.activeForm.set(null);
-        this.show.set(false);
-
-        // Calcular la venta actualizada con beneficios para actualización visual inmediata
-        const updatedVenta = this.recalculateVenta(updateData);
-        this.updateVentaInArray.emit(updatedVenta);
+        this.notificationService.success('Venta actualizada correctamente');
+        // The API returns the sale with its profit already recalculated
+        this.updated.emit(res.venta);
       },
-      error: (err) => {
-        if (err.error?.type === 'insufficient_stock') {
-          this.editForm.get('quantity')?.markAsTouched();
-          this.notificationService.error(err.error?.message || 'Error al actualizar la venta');
-        } else {
-          this.notificationService.error('Error al actualizar la venta');
-        }
-
-        console.error('Error al actualizar venta:', err);
-      },
+      error: (err) =>
+        this.fail(
+          err.error?.type === 'insufficient_stock'
+            ? err.error.message
+            : 'Error al actualizar la venta',
+        ),
     });
   }
 
-  /**
-   * Recalcular beneficios y totales para actualización visual
-   * Esto es temporal para la vista - el backend hará el cálculo definitivo
-   */
-  /**
-   * Recalcular beneficios para actualización visual
-   */
-  private recalculateVenta(updateData: any): Venta {
-    const newSalePrice = parseFloat(updateData.sale_price);
-    const newQuantity = parseInt(updateData.quantity);
-
-    // Total de venta
-    const totalSalePrice = newSalePrice * newQuantity;
-
-    // Precio de compra total
-    const totalPurchasePrice = this.venta.product.purchase_price * newQuantity;
-
-    // Gastos de envío existentes (ya calculados para esta venta)
-    const shippingCost = this.venta.shipping_cost || 0;
-
-    // Beneficio = Precio de venta - (Precio de compra + Gastos de envío)
-    const benefit = totalSalePrice - (totalPurchasePrice + shippingCost);
-
-    // Porcentaje de beneficio
-    const totalCost = totalPurchasePrice + shippingCost;
-    const benefitPercent = totalCost > 0 ? (benefit / totalCost) * 100 : 0;
-
-    // Devolver venta actualizada
-    return {
-      ...this.venta,
-      sale_price: newSalePrice,
-      quantity: newQuantity,
-      sale_date: updateData.sale_date,
-      benefit: parseFloat(benefit.toFixed(2)),
-      benefitPercent: parseFloat(benefitPercent.toFixed(2)),
-    };
-  }
-
-  getBenefitClass(): string {
-    return this.venta.benefit >= 0 ? 'positive' : 'negative';
-  }
-
-  /**
-   * Helper: Marcar todos los campos como touched
-   */
-  private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach((key) => {
-      const control = formGroup.get(key);
-      control?.markAsTouched();
-
-      if (control instanceof FormGroup) {
-        this.markFormGroupTouched(control);
-      }
-    });
+  private fail(message: string) {
+    this.saving.set(false);
+    this.notificationService.error(message);
   }
 }

@@ -1,31 +1,14 @@
-<div class="productlist">
-    <div class="productlist-product">
-        <div class="dataname">
-            <span class="hideoverflowtext productname">{{ product.name }}</span>
-        </div>
-        <div class="dataname">
-            <span>{{ product.quantity }}</span>
-        </div>
-        <div class="dataname">
-            <span class="categoria">{{ categoria() }}</span>
-        </div>
-        <div class="dataname">
-            <span>{{ product.size }}</span>
-        </div>
-        <div class="dataname">
-            <span>{{ product.purchase_price.toFixed(2) }} €</span>
-        </div>
-        <div class="dataname">
-            <span>{{ product.estimated_sale_price.toFixed(2) }} €</span>
-        </div>
-        <div class="productlist-product-buttons">
-            
-            <button class="productbutton" (click)="eliminarProducto()">
-                <img src="assets/icons/delete.svg" alt="delete-icon">
-            </button>
-        </div>
-    </div>
-    <div class="productlist-form" [ngClass]="{ 'opened': show() }">
-        formulario
-    </div>
-</div>
+<td class="cell-main truncate" [title]="product().name">{{ product().name }}</td>
+<td data-label="Categoría"><span class="badge"><span class="ico" [style.--ico]="categoryIcon(product().category_id)"></span> {{ category() }}</span></td>
+<td data-label="Talla">{{ product().size || '—' }}</td>
+<td class="right" data-label="Cantidad">{{ product().quantity }}</td>
+<td class="right" data-label="Compra/ud.">{{ product().purchase_price | eur }}</td>
+<td class="right" data-label="Venta est.">{{ product().estimated_sale_price | eur }}</td>
+<td class="cell-actions">
+  <div class="actions">
+    <button type="button" class="btn-icon danger" title="Quitar del lote"
+      [attr.aria-label]="'Quitar ' + product().name + ' del lote'" (click)="removed.emit()">
+      <span class="ico" style="--ico: url(/assets/icons/delete.svg)"></span>
+    </button>
+  </div>
+</td>

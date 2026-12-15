@@ -1,0 +1,38 @@
+/* Login and register forms (the frame lives in AuthLayout) */
+.auth-form {
+  display: grid;
+  gap: var(--sp-5);
+
+  h1 {
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+  }
+
+  .form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .control,
+  .field input,
+  .btn {
+    height: 42px;
+  }
+
+  .actions {
+    display: grid;
+    gap: var(--sp-3);
+  }
+
+  .switch {
+    color: var(--text-2);
+
+    a {
+      color: var(--accent-text);
+      font-weight: 600;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}

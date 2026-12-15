@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Sale;
 use App\Models\Product;
+use App\Models\Purchase;
 use Illuminate\Http\Request;
 use App\Http\Requests\SaleRequest;
 use Illuminate\Support\Facades\DB;
@@ -14,9 +15,12 @@ use App\Http\Requests\UpdateSaleRequest;
 
 class SaleController extends Controller
 {
+    /** @var array<int, int> Original units per purchase id (stock + sold), loaded in bulk. */
+    private array $lotUnits = [];
+
     public function updateStock($id, $quantity)
     {
-        $product = Product::find($id);
+        $product = Product::lockForUpdate()->find($id);
 
         if (!$product) {
             throw new \Exception('Producto no encontrado');
@@ -36,12 +40,13 @@ class SaleController extends Controller
     {
         try {
             $user = Auth::user();
-            $data = $request->all();
+            $data = $request->validated();
             $data['user_id'] = $user->id;
 
-            $this->updateStock($data['product_id'], $data['quantity']);
-
-            $sale = Sale::create($data);
+            DB::transaction(function () use ($data) {
+                $this->updateStock($data['product_id'], $data['quantity']);
+                Sale::create($data);
+            });
 
             return response()->json([
                 'success' => true,
@@ -59,7 +64,7 @@ class SaleController extends Controller
     public function deleteSale($id)
     {
         try {
-            $sale = Sale::find($id);
+            $sale = Sale::where('user_id', Auth::id())->find($id);
 
             if (!$sale) {
                 return response()->json([
@@ -68,14 +73,16 @@ class SaleController extends Controller
                 ], 404);
             }
 
-            // Restaurar el stock del producto
-            $product = Product::find($sale->product_id);
-            if ($product) {
-                $product->quantity += $sale->quantity;
-                $product->save();
-            }
+            DB::transaction(function () use ($sale) {
+                // Restaurar el stock del producto
+                $product = Product::lockForUpdate()->find($sale->product_id);
+                if ($product) {
+                    $product->quantity += $sale->quantity;
+                    $product->save();
+                }
 
-            $sale->delete();
+                $sale->delete();
+            });
 
             return response()->json([
                 'success' => true,
@@ -98,7 +105,7 @@ class SaleController extends Controller
             DB::beginTransaction();
 
             // Bloquear la venta para evitar race conditions
-            $sale = Sale::lockForUpdate()->find($id);
+            $sale = Sale::where('user_id', Auth::id())->lockForUpdate()->find($id);
 
             if (!$sale) {
                 DB::rollBack();
@@ -127,7 +134,7 @@ class SaleController extends Controller
                 }
 
                 // Verificar si hay suficiente stock
-                if ($product->stock < $quantityDifference) {
+                if ($product->quantity < $quantityDifference) {
                     DB::rollBack();
                     return response()->json([
                         'success' => false,
@@ -137,7 +144,7 @@ class SaleController extends Controller
                 }
 
                 // Reducir el stock
-                $product->stock -= $quantityDifference;
+                $product->quantity -= $quantityDifference;
                 $product->save();
             }
             // Si está reduciendo la cantidad, devolver al stock
@@ -146,7 +153,7 @@ class SaleController extends Controller
 
                 if ($product) {
                     // Devolver las unidades al stock
-                    $product->stock += abs($quantityDifference);
+                    $product->quantity += abs($quantityDifference);
                     $product->save();
                 }
             }
@@ -154,15 +161,15 @@ class SaleController extends Controller
             // Actualizar la venta
             $sale->update($validatedData);
 
-            // Recalcular beneficios (si es necesario)
-            $sale->load('product');
+            $sale->load('product.purchase', 'product.category');
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Venta actualizada correctamente',
-                'venta' => $sale
+                // Same shape and profit calculation as the sales list
+                'venta' => $this->transformSale($sale)
             ], 200);
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -190,6 +197,8 @@ class SaleController extends Controller
                 ->where('user_id', $user->id)
                 ->orderBy('created_at', 'desc')
                 ->get();
+
+            $this->lotUnits = Purchase::originalUnitsByPurchase($sales->pluck('product.purchase_id'));
 
             $transformedSales = $sales->map(function ($sale) {
                 return $this->transformSale($sale);
@@ -245,9 +254,10 @@ class SaleController extends Controller
             'purchase_price' => round($purchasePrice, 2), // Unitario
             'shipping_cost' => round($shippingCostPerUnit, 2), // Unitario
             'sale_price' => round($salePricePerUnit, 2), // Unitario (como antes)
-            'total_purchase_price' => round($totalPurchasePrice, 2), // Total
-            'total_shipping_cost' => round($totalShippingCost, 2), // Total
-            'benefit' => round($benefit, 2), // TOTAL (considerando cantidad)
+            // Totals go unrounded: the pages add them up, and rounding each sale first drifts by cents
+            'total_purchase_price' => $totalPurchasePrice,
+            'total_shipping_cost' => $totalShippingCost,
+            'benefit' => $benefit, // TOTAL (considerando cantidad)
             'benefitPercent' => round($benefitPercent, 2) // Porcentaje sobre total
         ];
     }
@@ -291,23 +301,11 @@ class SaleController extends Controller
      */
     private function countTotalUnitsInPurchase($purchaseId)
     {
-        // Obtener todos los productos del lote
-        $products = Product::where('purchase_id', $purchaseId)->get();
-
-        $totalUnits = 0;
-
-        foreach ($products as $product) {
-            // Stock actual
-            $currentStock = $product->quantity;
-
-            // Unidades vendidas de este producto
-            $soldUnits = Sale::where('product_id', $product->id)->sum('quantity');
-
-            // Total original = stock actual + vendidas
-            $totalUnits += ($currentStock + $soldUnits);
+        if (!array_key_exists($purchaseId, $this->lotUnits)) {
+            $this->lotUnits += Purchase::originalUnitsByPurchase([$purchaseId]);
         }
 
-        return $totalUnits;
+        return $this->lotUnits[$purchaseId] ?? 0;
     }
 
     /**

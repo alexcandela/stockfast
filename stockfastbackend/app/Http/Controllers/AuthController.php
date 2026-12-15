@@ -18,7 +18,8 @@ class AuthController extends Controller
 
             $user = User::create($data);
 
-            $user->load('plan');
+            // plan_id is a database default: reload the user to have it
+            $user->refresh();
 
             $planName = $user->plan ? $user->plan->name : null;
 

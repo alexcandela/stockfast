@@ -1,140 +1,78 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  effect,
-  OnInit,
-  signal,
-  WritableSignal,
-} from '@angular/core';
-import { IngresosComponent } from './ingresos-component/ingresos-component';
-import { SalesChartComponent } from './sales-chart-component/sales-chart-component';
-import { TipsComponent } from './tips-component/tips-component';
-import { Authservice } from '../../core/services/authservice';
-import { GeneralDataService } from '../../core/services/general-data-service';
-import { Ingresos } from '../../core/interfaces/generaldata';
-import { NumVentas } from '../../core/interfaces/num-ventas';
-import { StockService } from '../../core/services/stock-service';
-import { Stock, StockResponse } from '../../core/interfaces/stock';
-import { Router } from '@angular/router';
-
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { PeriodFilter } from '../../components/period-filter/period-filter';
 import { SkeletonComponent } from '../../components/skeleton-component/skeleton-component';
+import { DailySales, GeneralData } from '../../core/interfaces/generaldata';
+import { Stock } from '../../core/interfaces/stock';
+import { EurPipe, PctPipe } from '../../core/pipes/format-pipes';
+import { GeneralDataService } from '../../core/services/general-data-service';
+import { NotificationService } from '../../core/services/notification-service';
+import { StockService } from '../../core/services/stock-service';
+import { SalesChartComponent } from './sales-chart-component/sales-chart-component';
+
+const FILTER_KEY = 'stockfast_date_filter';
 
 @Component({
   selector: 'app-general-component',
-  standalone: true,
-  imports: [IngresosComponent, SalesChartComponent, TipsComponent, SkeletonComponent],
+  imports: [NgTemplateOutlet, PeriodFilter, SalesChartComponent, SkeletonComponent, RouterLink, EurPipe, PctPipe],
   templateUrl: './general-component.html',
   styleUrl: './general-component.scss',
 })
 export class GeneralComponent implements OnInit {
-  loading = signal<boolean>(true);
-  userplan: string | null = null;
-  data: any[] = [];
-  ingresos: Ingresos | null = null;
-  numVentas: NumVentas | null = null;
-  stockData: Stock | null = null;
-  stockTotal: number | null = null;
+  private readonly generalDataService = inject(GeneralDataService);
+  private readonly stockService = inject(StockService);
+  private readonly notificationService = inject(NotificationService);
 
-  filter: WritableSignal<string> = signal(this.getSavedFilter());
+  readonly loading = signal(true);
+  readonly filter = signal(this.getSavedFilter());
+  readonly data = signal<GeneralData | null>(null);
+  readonly stock = signal<Stock | null>(null);
 
-  private isFirstLoad = true;
+  readonly chartData = computed<DailySales[]>(() => this.data()?.data ?? []);
+  /** The comparison with the previous month only exists when a month is selected. */
+  readonly isMonth = computed(() => this.filter().includes('-'));
 
-  constructor(
-    private authService: Authservice,
-    private generalDataService: GeneralDataService,
-    private cdr: ChangeDetectorRef,
-    private stockService: StockService,
-    private router: Router
-  ) {
-    this.userplan = this.authService.getUserPlan();
+  readonly top = computed(() => this.data()?.numeroVentas?.top ?? []);
 
-    effect(() => {
-      const currentFilter = this.filter();
+  private request?: Subscription;
 
-      if (!this.isFirstLoad) {
-        this.loadData(currentFilter);
-      } else {
-      }
+  ngOnInit(): void {
+    this.loadData(this.filter());
+    this.stockService.getStockData().subscribe({
+      next: (res) => this.stock.set(res.data),
+      error: () => this.notificationService.error('Error al obtener los datos de stock'),
     });
   }
 
-  goToPro() {
-    this.router.navigate(['/stockfastpro']);
+  onFilterSelected(filter: string) {
+    localStorage.setItem(FILTER_KEY, filter);
+    this.filter.set(filter);
+    this.loadData(filter);
   }
 
-  getCurrentMonth(): string {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = (now.getMonth() + 1).toString().padStart(2, '0');
-    return `${year}-${month}`;
-  }
-
-  getSavedFilter(): string {
-    const savedFilter = localStorage.getItem('stockfast_date_filter');
-    if (savedFilter) {
-      return savedFilter;
-    }
-    const currentMonth = this.getCurrentMonth();
-    localStorage.setItem('stockfast_date_filter', currentMonth);
-    return currentMonth;
-  }
-
-  saveFilter(filter: string): void {
-    localStorage.setItem('stockfast_date_filter', filter);
-  }
-
-  onFilterSelected(selectedFilter: string) {
-    // Guardar en localStorage
-    this.saveFilter(selectedFilter);
-
-    // Actualizar signal (esto dispara el effect)
-    this.filter.set(selectedFilter);
-  }
-
-  loadData(filter: string) {
+  private loadData(filter: string) {
+    // A slow previous request must not overwrite the period selected last
+    this.request?.unsubscribe();
     this.loading.set(true);
 
-    this.generalDataService.getGeneralData(filter).subscribe({
+    this.request = this.generalDataService.getGeneralData(filter).subscribe({
       next: (res) => {
-        // Actualizar datos (esto dispara ngOnChanges en el hijo)
-        this.data = res.data;
-        this.ingresos = res.ingresos;
-        this.numVentas = res.numeroVentas;
-        this.stockTotal = res.stockTotal;
-
-        // Forzar detección de cambios
-        this.cdr.detectChanges();
+        this.data.set(res);
         this.loading.set(false);
       },
       error: (err) => {
-        console.error('❌ Error al obtener datos:', err);
+        this.data.set(null);
         this.loading.set(false);
+        this.notificationService.error(err.error?.message ?? 'Error al obtener los datos');
       },
     });
   }
 
-  getStockData() {
-    this.stockService.getStockData().subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.stockData = response.data;
-          this.cdr.detectChanges();
-        }
-      },
-      error: (error) => {
-        console.error('❌ Error al obtener stock:', error);
-      },
-    });
-  }
-
-  ngOnInit(): void {
-    // Cargar datos iniciales
-    this.loadData(this.filter());
-    this.getStockData();
-
-    // Activar effect después de un momento
-    setTimeout(() => {
-      this.isFirstLoad = false;
-    }, 100);
+  private getSavedFilter(): string {
+    const now = new Date();
+    const month = `${now.getMonth() + 1}`.padStart(2, '0');
+    return localStorage.getItem(FILTER_KEY) ?? `${now.getFullYear()}-${month}`;
   }
 }

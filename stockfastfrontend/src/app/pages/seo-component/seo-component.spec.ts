@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SeoComponent } from './seo-component';
+import { TEST_PROVIDERS } from '../../../testing/providers';
 
 describe('SeoComponent', () => {
   let component: SeoComponent;
@@ -8,7 +9,8 @@ describe('SeoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SeoComponent]
+      imports: [SeoComponent],
+      providers: TEST_PROVIDERS,
     })
     .compileComponents();
 

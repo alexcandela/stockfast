@@ -1,172 +1,129 @@
-<div class="productlist">
-    <div class="productlist-product">
-        <div class="dataname">
-            <span class="hideoverflowtext productname">{{ product.name }}</span>
-        </div>
-        <div class="dataname">
-            <span>{{ product.quantity }}</span>
-        </div>
-        <div class="dataname">
-            <span class="categoria">{{ product.category?.name }}</span>
-        </div>
-        <div class="dataname">
-            <span class="size">{{ product.size || null }}</span>
-        </div>
-        <div class="dataname">
-            <span>{{ product.purchase_price }}€</span>
-        </div>
-        <div class="dataname">
-            <span class="shipping-cost">+{{ product.shipping_cost_per_unit || 0 }}€</span>
-        </div>
-        <div class="dataname">
-            <span class="sale_price">{{ product.estimated_sale_price }}€</span>
-        </div>
-        <div class="dataname">
-            <span>{{ product.purchase?.purchase_date | date:'dd/MM/yyyy' }}</span>
-        </div>
-        <div class="dataname">
-            <span class="loteid">#{{ product.purchase?.id}}</span>
-        </div>
-        <div class="productlist-product-buttons">
-            <button class="productbutton" (click)="toggleForm('sale')">
-                <img src="assets/icons/money.svg" alt="money-icon">
-            </button>
-            <button class="productbutton" (click)="toggleForm('edit')">
-                <img src="assets/icons/edit.svg" alt="edit-icon">
-            </button>
-            <button class="productbutton" (click)="toggleForm('delete')">
-                <img src="assets/icons/delete.svg" alt="delete-icon">
-            </button>
-        </div>
+<tr class="row">
+  <td class="cell-main truncate" [title]="product().name">{{ product().name }}</td>
+  <td data-label="Categoría"><span class="badge"><span class="ico" [style.--ico]="categoryIcon(product().category_id)"></span> {{ product().category?.name }}</span></td>
+  <td data-label="Talla">{{ product().size || '—' }}</td>
+  <td class="right" data-label="Cantidad">{{ product().quantity }}</td>
+  <td class="right" data-label="Coste">{{ product().purchase_price | eur }}</td>
+  <td class="right muted" data-label="Envío/ud.">{{ product().shipping_cost_per_unit | eur }}</td>
+  <td class="right" data-label="Venta est.">{{ product().estimated_sale_price | eur }}</td>
+  <td class="num" data-label="Compra">{{ product().purchase?.purchase_date | date: 'dd/MM/yyyy' }}</td>
+  <td class="num muted" data-label="Lote">#{{ product().purchase?.id }}</td>
+  <td class="cell-actions">
+    <div class="actions">
+      <button type="button" class="btn-icon sell" [class.active]="activeForm() === 'sale'" title="Registrar venta"
+        [attr.aria-label]="'Registrar venta de ' + product().name" (click)="toggleForm('sale')">
+        <span class="ico" style="--ico: url(/assets/icons/money.svg)"></span>
+      </button>
+      <button type="button" class="btn-icon" [class.active]="activeForm() === 'edit'" title="Editar"
+        [attr.aria-label]="'Editar ' + product().name" (click)="toggleForm('edit')">
+        <span class="ico" style="--ico: url(/assets/icons/edit.svg)"></span>
+      </button>
+      <button type="button" class="btn-icon danger" [class.active]="activeForm() === 'delete'" title="Eliminar"
+        [attr.aria-label]="'Eliminar ' + product().name" (click)="toggleForm('delete')">
+        <span class="ico" style="--ico: url(/assets/icons/delete.svg)"></span>
+      </button>
     </div>
-    <div class="productlist-form" [ngClass]="{ 'opened': show() }">
-        @if (activeForm() === 'sale') {
-        <form [formGroup]="saleForm" class="saleForm" (ngSubmit)="registrarVenta()">
-            <div class="forminputs">
-                <div class="input">
-                    <label for="sale_price">Precio de venta</label>
-                    <input type="number" id="sale_price" placeholder="0.00" formControlName="sale_price">
-                    <div class="errorMessageContainer">
-                        @if (saleForm.get('sale_price')?.touched &&
-                        saleForm.get('sale_price')?.errors?.['required']) {
-                        <small class="errorMessage">
-                            Error
-                        </small>
-                        }
-                    </div>
-                </div>
-                <div class="input">
-                    <label for="quantity">Cantidad</label>
-                    <input type="number" id="quantity" placeholder="1" formControlName="quantity">
-                    <div class="errorMessageContainer">
-                        @if (saleForm.get('quantity')?.touched &&
-                        saleForm.get('quantity')?.errors?.['required']) {
-                        <small class="errorMessage">
-                            Error
-                        </small>
-                        }
-                    </div>
-                </div>
-                <div class="input">
-                    <label for="sale_date">Fecha de venta</label>
-                    <input type="date" id="sale_date" formControlName="sale_date">
-                    <div class="errorMessageContainer">
-                        @if (saleForm.get('sale_date')?.touched &&
-                        saleForm.get('sale_date')?.errors?.['required']) {
-                        <small class="errorMessage">
-                            Error
-                        </small>
-                        }
-                        @else if (saleForm.get('purchase_date')?.touched &&
-                        saleForm.get('sale_date')?.errors?.['fechaFutura']) {
-                        <small class="errorMessage">
-                            Error
-                        </small>
-                        }
-                    </div>
-                </div>
-            </div>
-            <div class="saleForm-buttonContainer">
-                <button type="submit" class="productFormBtn">Registrar Venta</button>
-                <button type="button" class="productFormBtn cancelBtn" (click)="toggleForm('sale')">Cancelar</button>
-            </div>
-        </form>
-        } 
-        
-        @if (activeForm() === 'delete') {
-        <form [formGroup]="deleteForm" class="deleteForm" (ngSubmit)="deleteProduct(product.id!)">
-            <button type="submit" class="productFormBtn">Eliminar</button>
-            <button type="button" class="productFormBtn cancelBtn" (click)="toggleForm('delete')">Cancelar</button>
-        </form>
-        } 
-        
-        @if (activeForm() === 'edit') {
-        <form [formGroup]="editForm" class="editForm" (ngSubmit)="editProduct()">
-            <div class="forminputs">
-                <div class="input">
-                    <label for="edit_name">Nombre del producto</label>
-                    <input type="text" id="edit_name" placeholder="Nombre" formControlName="name">
-                    <div class="errorMessageContainer">
-                        @if (editForm.get('name')?.touched && editForm.get('name')?.errors?.['required']) {
-                        <small class="errorMessage">El nombre es requerido</small>
-                        }
-                    </div>
-                </div>
-                
-                <div class="input">
-                    <label for="edit_quantity">Cantidad</label>
-                    <input type="number" id="edit_quantity" placeholder="0" formControlName="quantity">
-                    <div class="errorMessageContainer">
-                        @if (editForm.get('quantity')?.touched && editForm.get('quantity')?.errors?.['required']) {
-                        <small class="errorMessage">La cantidad es requerida</small>
-                        }
-                        @else if (editForm.get('quantity')?.touched && editForm.get('quantity')?.errors?.['min']) {
-                        <small class="errorMessage">Mínimo 1</small>
-                        }
-                    </div>
-                </div>
-                
-                <div class="input">
-                    <label for="edit_purchase_price">Precio de compra</label>
-                    <input type="number" id="edit_purchase_price" placeholder="0.00" formControlName="purchase_price">
-                    <div class="errorMessageContainer">
-                        @if (editForm.get('purchase_price')?.touched && editForm.get('purchase_price')?.errors?.['required']) {
-                        <small class="errorMessage">El precio es requerido</small>
-                        }
-                    </div>
-                </div>
-                
-                <div class="input">
-                    <label for="edit_sale_price">Precio de venta estimado</label>
-                    <input type="number" id="edit_sale_price" placeholder="0.00" formControlName="estimated_sale_price">
-                    <div class="errorMessageContainer">
-                        @if (editForm.get('estimated_sale_price')?.touched && editForm.get('estimated_sale_price')?.errors?.['required']) {
-                        <small class="errorMessage">El precio es requerido</small>
-                        }
-                    </div>
-                </div>
-                
-                <div class="input">
-                    <label for="edit_category">Categoría</label>
-                    <select id="edit_category" formControlName="category_id">
-                        <option value="">Selecciona categoría</option>
-                        @for (category of categories; track category.id) {
-                            <option [value]="category.id">{{ category.name }}</option>
-                        }
-                    </select>
-                    <div class="errorMessageContainer">
-                        @if (editForm.get('category_id')?.touched && editForm.get('category_id')?.errors?.['required']) {
-                        <small class="errorMessage">La categoría es requerida</small>
-                        }
-                    </div>
-                </div>
-            </div>
-            
-            <div class="editForm-buttonContainer">
-                <button type="submit" class="productFormBtn">Guardar cambios</button>
-                <button type="button" class="productFormBtn cancelBtn" (click)="toggleForm('edit')">Cancelar</button>
-            </div>
-        </form>
-        }
-    </div>
-</div>
+  </td>
+</tr>
+
+@switch (activeForm()) {
+@case ('sale') {
+<tr class="row-form" appReveal>
+  <td colspan="10">
+    <form [formGroup]="saleForm" (ngSubmit)="registerSale()">
+      <div class="form-grid">
+        <label class="field">
+          <span class="label">Precio de venta por unidad (€)</span>
+          <input type="number" step="0.01" inputmode="decimal" formControlName="sale_price"
+            [placeholder]="product().estimated_sale_price">
+          @if (saleForm.controls.sale_price.touched && saleForm.controls.sale_price.invalid) {
+          <span class="field-error">Escribe el precio de venta</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Cantidad</span>
+          <input type="number" inputmode="numeric" formControlName="quantity">
+          @if (saleForm.controls.quantity.touched && saleForm.controls.quantity.invalid) {
+          <span class="field-error">Entre 1 y {{ product().quantity }}</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Fecha de venta</span>
+          <input type="date" formControlName="sale_date">
+          @if (saleForm.controls.sale_date.touched && saleForm.controls.sale_date.errors; as errors) {
+          <span class="field-error">{{ errors['fechaFutura'] ? 'La fecha no puede ser futura' : 'Elige una fecha' }}</span>
+          }
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">Registrar venta</button>
+        <button type="button" class="btn" (click)="toggleForm('sale')">Cancelar</button>
+      </div>
+    </form>
+  </td>
+</tr>
+}
+@case ('edit') {
+<tr class="row-form" appReveal>
+  <td colspan="10">
+    <form [formGroup]="editForm" (ngSubmit)="editProduct()">
+      <div class="form-grid">
+        <label class="field">
+          <span class="label">Nombre</span>
+          <input type="text" formControlName="name">
+          @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
+          <span class="field-error">Al menos 2 caracteres</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Cantidad</span>
+          <input type="number" inputmode="numeric" formControlName="quantity">
+          @if (editForm.controls.quantity.touched && editForm.controls.quantity.invalid) {
+          <span class="field-error">Mínimo 1</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Precio de compra (€)</span>
+          <input type="number" step="0.01" inputmode="decimal" formControlName="purchase_price">
+          @if (editForm.controls.purchase_price.touched && editForm.controls.purchase_price.invalid) {
+          <span class="field-error">Escribe el precio</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Venta estimada (€)</span>
+          <input type="number" step="0.01" inputmode="decimal" formControlName="estimated_sale_price">
+          @if (editForm.controls.estimated_sale_price.touched && editForm.controls.estimated_sale_price.invalid) {
+          <span class="field-error">Escribe el precio</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Categoría</span>
+          <select formControlName="category_id">
+            @for (category of categories; track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">Guardar cambios</button>
+        <button type="button" class="btn" (click)="toggleForm('edit')">Cancelar</button>
+      </div>
+    </form>
+  </td>
+</tr>
+}
+@case ('delete') {
+<tr class="row-form" appReveal>
+  <td colspan="10">
+    <form (ngSubmit)="deleteProduct()">
+      <p>¿Eliminar <strong>{{ product().name }}</strong> del stock? Sus ventas registradas se conservan.</p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger" [disabled]="saving()">Eliminar producto</button>
+        <button type="button" class="btn" (click)="toggleForm('delete')">Cancelar</button>
+      </div>
+    </form>
+  </td>
+</tr>
+}
+}

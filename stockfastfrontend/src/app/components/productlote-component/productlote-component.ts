@@ -1,55 +1,20 @@
-import {
-  Component,
-  signal,
-  WritableSignal,
-  Input,
-  Output,
-  EventEmitter,
-  OnInit,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, input, output } from '@angular/core';
+import { CATEGORIES, categoryIcon } from '../../core/constants/categories';
 import { Product } from '../../core/interfaces/product';
+import { EurPipe } from '../../core/pipes/format-pipes';
 
+/** Row of a product that is still not saved, inside the new lot table. */
 @Component({
-  selector: 'app-productlote-component',
-  imports: [CommonModule],
+  selector: 'tr[app-productlote-component]',
+  imports: [EurPipe],
   templateUrl: './productlote-component.html',
-  styleUrl: './productlote-component.scss',
 })
-export class ProductloteComponent implements OnInit {
-  @Input() product!: Product;
-  @Output() eliminar = new EventEmitter<any>();
+export class ProductloteComponent {
+  readonly product = input.required<Product>();
+  readonly categoryIcon = categoryIcon;
+  readonly removed = output<void>();
 
-  show: WritableSignal<boolean> = signal(false);
-
-  categoria: WritableSignal<string> = signal('');
-
-  categorias = [
-    { id: 1, nombre: 'Electrónica' },
-    { id: 2, nombre: 'Ropa' },
-    { id: 3, nombre: 'Calzado' },
-    { id: 4, nombre: 'Juguetes' },
-    { id: 5, nombre: 'Accesorios' },
-    { id: 6, nombre: 'Joyas' },
-    { id: 7, nombre: 'Relojes' },
-  ];
-
-  getCategoriaNombre(id: number): string {
-    const categoria = this.categorias.find((cat) => cat.id === id);
-    return categoria ? categoria.nombre : 'Sin categoría';
-  }
-
-  toggle() {
-    this.show.set(!this.show());
-  }
-
-  eliminarProducto() {
-    this.eliminar.emit();
-  }
-
-  ngOnInit(): void {
-    if (this.product?.category_id) {
-      this.categoria.set(this.getCategoriaNombre(this.product.category_id));
-    }
-  }
+  readonly category = computed(
+    () => CATEGORIES.find((c) => c.id === this.product().category_id)?.name ?? 'Sin categoría',
+  );
 }

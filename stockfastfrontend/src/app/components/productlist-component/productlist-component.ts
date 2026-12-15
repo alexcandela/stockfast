@@ -1,181 +1,142 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  signal,
-  WritableSignal,
-  OnChanges,
-  SimpleChanges,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CATEGORIES, categoryIcon } from '../../core/constants/categories';
 import { Product } from '../../core/interfaces/product';
-import { Category } from '../../core/interfaces/category';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  ReactiveFormsModule,
-  FormsModule,
-} from '@angular/forms';
-import { CustomValidators } from '../../core/validators/custom-validators';
-import { SaleService } from '../../core/services/sale-service';
+import { Sale } from '../../core/interfaces/sale';
+import { Reveal } from '../../core/directives/reveal';
+import { EurPipe } from '../../core/pipes/format-pipes';
 import { NotificationService } from '../../core/services/notification-service';
 import { ProductService } from '../../core/services/product-service';
+import { SaleService } from '../../core/services/sale-service';
+import { today } from '../../core/utils/table';
+import { CustomValidators } from '../../core/validators/custom-validators';
 
+type RowForm = 'sale' | 'edit' | 'delete';
+
+/** Stock table row with its inline forms: register sale, edit and delete. */
 @Component({
-  selector: 'app-productlist-component',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  selector: 'tbody[app-productlist-component]',
+  imports: [FormsModule, ReactiveFormsModule, Reveal, DatePipe, EurPipe],
   templateUrl: './productlist-component.html',
-  styleUrl: './productlist-component.scss',
 })
-export class ProductlistComponent implements OnChanges {
-  @Input() product!: Product;
-  @Output() eliminar = new EventEmitter<any>();
-  @Output() deleteProductFromArray = new EventEmitter<number>();
+export class ProductlistComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly saleService = inject(SaleService);
+  private readonly productService = inject(ProductService);
+  private readonly notificationService = inject(NotificationService);
 
-  show: WritableSignal<boolean> = signal(false);
-  activeForm = signal<'sale' | 'edit' | 'delete' | null>(null);
+  readonly product = input.required<Product>();
+  readonly categoryIcon = categoryIcon;
+  readonly removed = output<number>();
+  readonly updated = output<Product>();
 
-  saleForm: FormGroup;
-  deleteForm: FormGroup;
-  editForm: FormGroup;
+  readonly categories = CATEGORIES;
+  readonly activeForm = signal<RowForm | null>(null);
+  readonly saving = signal(false);
 
-  // Categorias
-  categories: Category[] = [
-    { id: 1, name: 'Electrónica' },
-    { id: 2, name: 'Ropa' },
-    { id: 3, name: 'Calzado' },
-    { id: 4, name: 'Juguetes' },
-    { id: 5, name: 'Accesorios' },
-    { id: 6, name: 'Joyas' },
-    { id: 7, name: 'Relojes' },
-  ];
+  readonly saleForm = this.fb.group({
+    sale_price: [null as number | null, [Validators.required, Validators.min(0)]],
+    quantity: [1 as number | null, [Validators.required, Validators.min(1)]],
+    sale_date: ['', [Validators.required, CustomValidators.fechaAnteriorValidator()]],
+  });
 
-  constructor(
-    private fb: FormBuilder,
-    private saleService: SaleService,
-    private notificationService: NotificationService,
-    private productService: ProductService
-  ) {
-    this.saleForm = this.fb.group({
-      sale_price: ['', Validators.required],
-      quantity: ['', Validators.required],
-      sale_date: ['', [Validators.required, CustomValidators.fechaAnteriorValidator()]],
-      product_id: [null],
-    });
-    this.deleteForm = this.fb.group({
-      product_id: ['', Validators.required],
-    });
-    this.editForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      quantity: [null, [Validators.required, Validators.min(1)]],
-      purchase_price: [null, [Validators.required, Validators.min(0)]],
-      estimated_sale_price: [null, [Validators.required, Validators.min(0)]],
-      category_id: [null, [Validators.required]],
-    });
-  }
+  readonly editForm = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2)]],
+    quantity: [null as number | null, [Validators.required, Validators.min(1)]],
+    purchase_price: [null as number | null, [Validators.required, Validators.min(0)]],
+    estimated_sale_price: [null as number | null, [Validators.required, Validators.min(0)]],
+    category_id: [null as number | null, [Validators.required]],
+  });
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['product'] && this.product) {
-      this.loadProductData();
-    }
-  }
-
-  loadProductData(): void {
-    this.editForm.patchValue({
-      name: this.product.name,
-      quantity: this.product.quantity,
-      purchase_price: this.product.purchase_price,
-      estimated_sale_price: this.product.estimated_sale_price,
-      category_id: this.product.category_id,
-    });
-  }
-
-  toggleForm(formType: 'sale' | 'edit' | 'delete' | null) {
-    if (this.activeForm() === formType) {
+  toggleForm(form: RowForm) {
+    if (this.activeForm() === form) {
       this.activeForm.set(null);
-      this.show.set(false);
-    } else {
-      this.activeForm.set(formType);
-      this.show.set(true);
-
-      if (formType === 'edit') {
-        this.loadProductData();
-      }
+      return;
     }
+    const product = this.product();
+
+    if (form === 'sale') {
+      this.saleForm.controls.quantity.setValidators([
+        Validators.required,
+        Validators.min(1),
+        Validators.max(product.quantity),
+      ]);
+      this.saleForm.reset({ quantity: 1, sale_date: today() });
+    }
+    if (form === 'edit') {
+      this.editForm.reset({
+        name: product.name,
+        quantity: product.quantity,
+        purchase_price: product.purchase_price,
+        estimated_sale_price: product.estimated_sale_price,
+        category_id: product.category_id,
+      });
+    }
+    this.activeForm.set(form);
   }
 
-  deleteProduct = (productId: number) => {
-    this.productService.deleteProduct(productId).subscribe({
-      next: (res) => {
-        this.notificationService.success('Producto eliminado correctamente');
-        this.deleteProductFromArray.emit(productId);
-        this.toggleForm('delete');
-        this.activeForm.set(null);
+  deleteProduct() {
+    this.saving.set(true);
+    this.productService.deleteProduct(this.product().id!).subscribe({
+      next: () => {
+        this.done('Producto eliminado correctamente');
+        this.removed.emit(this.product().id!);
       },
-      error: (err) => {
-        this.notificationService.error('Error al eliminar el producto');
-        console.error('Error al eliminar producto:', err);
-      },
+      error: () => this.fail('Error al eliminar el producto'),
     });
-  };
+  }
 
-  editProduct(): void {
+  editProduct() {
     if (this.editForm.invalid) {
       this.editForm.markAllAsTouched();
       return;
     }
+    const changes = this.editForm.getRawValue() as Partial<Product>;
+    changes.category_id = Number(changes.category_id);
 
-    this.productService.updateProduct(this.product.id!, this.editForm.value).subscribe({
-      next: (res) => {
-        this.notificationService.success('Producto actualizado correctamente');
-        // Actualizar el producto localmente
-        const selectedCategory = this.categories.find(
-          (cat) => cat.id === Number(this.editForm.get('category_id')?.value)
-        );
-
-        this.product = { ...this.product, ...this.editForm.value, category: selectedCategory! };
-        this.toggleForm('edit');
-        this.activeForm.set(null);
+    this.saving.set(true);
+    this.productService.updateProduct(this.product().id!, changes).subscribe({
+      next: () => {
+        const category = this.categories.find((c) => c.id === changes.category_id);
+        this.done('Producto actualizado correctamente');
+        this.updated.emit({ ...this.product(), ...changes, category });
       },
-      error: (err) => {
-        this.notificationService.error('Error al actualizar el producto');
-        console.error('Error al actualizar producto:', err);
-      },
+      error: () => this.fail('Error al actualizar el producto'),
     });
   }
 
-  registrarVenta() {
-    this.saleForm.patchValue({
-      product_id: this.product.id,
-    });
+  registerSale() {
     if (this.saleForm.invalid) {
       this.saleForm.markAllAsTouched();
       return;
     }
+    const product = this.product();
+    const sale = { ...this.saleForm.getRawValue(), product_id: product.id } as unknown as Sale;
 
-    this.saleService.makeSale(this.saleForm.value).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.notificationService.success('Venta registrada correctamente');
-          this.product.quantity -= this.saleForm.get('quantity')?.value;
-          if (this.product.quantity <= 0) {
-            this.deleteProductFromArray.emit(this.product.id);
-          }
-          this.saleForm.reset();
-          this.show.set(false);
-          this.activeForm.set(null);
+    this.saving.set(true);
+    this.saleService.makeSale(sale).subscribe({
+      next: () => {
+        this.done('Venta registrada correctamente');
+        const quantity = product.quantity - sale.quantity;
+        if (quantity > 0) {
+          this.updated.emit({ ...product, quantity });
+        } else {
+          this.removed.emit(product.id!);
         }
       },
-      error: (err) => {
-        this.notificationService.error('Error al registrar la venta');
-        console.error('Error al crear venta:', err);
-      },
+      error: () => this.fail('Error al registrar la venta'),
     });
   }
 
-  toggle() {
-    this.show.set(!this.show());
+  private done(message: string) {
+    this.saving.set(false);
+    this.activeForm.set(null);
+    this.notificationService.success(message);
+  }
+
+  private fail(message: string) {
+    this.saving.set(false);
+    this.notificationService.error(message);
   }
 }

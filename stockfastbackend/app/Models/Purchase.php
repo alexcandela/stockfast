@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use PhpParser\Node\Expr\Cast\Object_;
 
 class Purchase extends Model
 {
@@ -29,6 +28,36 @@ class Purchase extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Original units of each lot: current stock + units already sold, per purchase id.
+     * Two aggregate queries for any number of lots (used to split shipping per unit).
+     *
+     * @param  iterable<int>  $purchaseIds
+     * @return array<int, int>
+     */
+    public static function originalUnitsByPurchase(iterable $purchaseIds): array
+    {
+        $ids = collect($purchaseIds)->filter()->unique()->values();
+        if ($ids->isEmpty()) {
+            return [];
+        }
+
+        $stock = Product::whereIn('purchase_id', $ids)
+            ->groupBy('purchase_id')
+            ->selectRaw('purchase_id, SUM(quantity) as units')
+            ->pluck('units', 'purchase_id');
+
+        $sold = Sale::join('products', 'sales.product_id', '=', 'products.id')
+            ->whereIn('products.purchase_id', $ids)
+            ->groupBy('products.purchase_id')
+            ->selectRaw('products.purchase_id as purchase_id, SUM(sales.quantity) as units')
+            ->pluck('units', 'purchase_id');
+
+        return $ids->mapWithKeys(fn ($id) => [
+            $id => (int) ($stock[$id] ?? 0) + (int) ($sold[$id] ?? 0),
+        ])->all();
     }
 
     public static function createWithProducts(array $data, $user): Purchase

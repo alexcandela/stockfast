@@ -1,123 +1,111 @@
-import { Component, inject } from '@angular/core';
-import {
-  FormGroup,
-  FormControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  FormArray,
-  FormsModule,
-  Validators,
-} from '@angular/forms';
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-
-import { Product } from '../../core/interfaces/product';
-import { PurchaseService } from '../../core/services/purchase-service';
-
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { ProductloteComponent } from '../../components/productlote-component/productlote-component';
-
-import { CustomValidators } from '../../core/validators/custom-validators';
-
+import { CATEGORIES } from '../../core/constants/categories';
+import { Product } from '../../core/interfaces/product';
+import { Purchase } from '../../core/interfaces/purchase';
+import { EurPipe } from '../../core/pipes/format-pipes';
 import { NotificationService } from '../../core/services/notification-service';
+import { PurchaseService } from '../../core/services/purchase-service';
+import { today } from '../../core/utils/table';
+import { CustomValidators } from '../../core/validators/custom-validators';
 
 @Component({
   selector: 'app-addlote-component',
-  imports: [ReactiveFormsModule, FormsModule, ProductloteComponent],
+  imports: [ReactiveFormsModule, RouterLink, ProductloteComponent, EurPipe],
   templateUrl: './addlote-component.html',
   styleUrl: './addlote-component.scss',
 })
 export class AddloteComponent {
-  productForm: FormGroup;
-  purchaseForm: FormGroup;
-  products: Product[] = [];
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly purchaseService = inject(PurchaseService);
+  private readonly notificationService = inject(NotificationService);
 
-  categorias = [
-    { id: 1, nombre: 'Electrónica' },
-    { id: 2, nombre: 'Ropa' },
-    { id: 3, nombre: 'Calzado' },
-    { id: 4, nombre: 'Juguetes' },
-    { id: 5, nombre: 'Accesorios' },
-    { id: 6, nombre: 'Joyas' },
-    { id: 7, nombre: 'Relojes' },
+  readonly categories = CATEGORIES;
+  readonly sizeGroups = [
+    { label: 'Calzado', sizes: ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45'] },
+    { label: 'Ropa', sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
   ];
-  private notificationService = inject(NotificationService);
-  constructor(
-    private fb: FormBuilder,
-    private purchaseService: PurchaseService,
-  ) {
-    this.productForm = this.fb.group({
-      name: ['', Validators.required],
-      quantity: [null, [Validators.required, Validators.min(1)]],
-      size: [null],
-      purchase_price: [null, [Validators.required, Validators.min(0)]],
-      estimated_sale_price: [null, [Validators.required, Validators.min(0)]],
-      category_id: [null, [Validators.required]],
-      description: ['', [Validators.maxLength(100)]],
-    });
 
-    this.purchaseForm = this.fb.group({
-      supplier_name: [''],
-      shipping_agency: [''],
-      shipping_cost: [null, [Validators.required, Validators.min(0)]],
-      purchase_date: ['', [Validators.required, CustomValidators.fechaAnteriorValidator()]],
-      products: this.fb.array([]),
-    });
+  readonly products = signal<Product[]>([]);
+  readonly saving = signal(false);
+
+  readonly productForm = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(100)]],
+    quantity: [null as number | null, [Validators.required, Validators.min(1)]],
+    size: [null as string | null],
+    purchase_price: [null as number | null, [Validators.required, Validators.min(0)]],
+    estimated_sale_price: [null as number | null, [Validators.required, Validators.min(0)]],
+    category_id: [null as number | null, [Validators.required]],
+  });
+
+  readonly purchaseForm = this.fb.group({
+    supplier_name: [''],
+    shipping_agency: [''],
+    shipping_cost: [null as number | null, [Validators.required, Validators.min(0)]],
+    purchase_date: [today(), [Validators.required, CustomValidators.fechaAnteriorValidator()]],
+  });
+
+  private readonly shippingCost = toSignal(this.purchaseForm.controls.shipping_cost.valueChanges);
+
+  /** Live totals; the shipping split matches the one the API stores (2 decimals per unit). */
+  readonly summary = computed(() => {
+    const products = this.products();
+    const units = products.reduce((sum, p) => sum + p.quantity, 0);
+    const cost = products.reduce((sum, p) => sum + p.quantity * p.purchase_price, 0);
+    const shipping = this.shippingCost() ?? 0;
+    return {
+      units,
+      cost,
+      shippingPerUnit: units ? shipping / units : null,
+      total: cost + shipping,
+    };
+  });
+
+  toggleSize(size: string) {
+    const control = this.productForm.controls.size;
+    control.setValue(control.value === size ? null : size);
   }
 
-  tallasCalzado = ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45'];
-  tallasRopa = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-
-  seleccionarTalla(talla: number | string | null) {
-    this.productForm.get('size')?.setValue(talla);
-  }
-  // Seleccionar la categoria del producto
-  seleccionarCategoria(id: number) {
-    this.productForm.get('category_id')?.setValue(id);
-  }
-
-  // Añadir producto al lote
   addProduct() {
     if (this.productForm.invalid) {
       this.productForm.markAllAsTouched();
       return;
     }
-
-    const nuevoProducto = this.productForm.value;
-    this.products.push(nuevoProducto);
+    const product = this.productForm.getRawValue() as unknown as Product;
+    this.products.update((list) => [...list, product]);
     this.productForm.reset();
   }
 
-  // Eliminar producto de la lista
-  eliminarProducto(index: number) {
-    this.products.splice(index, 1);
+  removeProduct(index: number) {
+    this.products.update((list) => list.filter((_, i) => i !== index));
   }
 
-  // Añadir lote completo
-  addLote() {
-    if (this.products.length === 0) {
+  saveLot() {
+    if (!this.products().length) {
       this.productForm.markAllAsTouched();
+      this.notificationService.warning('Añade al menos un producto al lote');
       return;
     }
-
     if (this.purchaseForm.invalid) {
       this.purchaseForm.markAllAsTouched();
+      this.notificationService.warning('Revisa los datos del lote');
       return;
     }
 
-    const newPurchase = {
-      ...this.purchaseForm.value,
-      products: this.products,
-    };
-
-    this.purchaseService.crearLote(newPurchase).subscribe({
-      next: (res) => {
-        this.notificationService.success('Creado correctamente');
-
-        this.purchaseForm.reset();
-        this.products = [];
+    const purchase = { ...this.purchaseForm.getRawValue(), products: this.products() } as Purchase;
+    this.saving.set(true);
+    this.purchaseService.crearLote(purchase).subscribe({
+      next: () => {
+        this.notificationService.success('Lote creado correctamente');
+        this.router.navigate(['/stock']);
       },
-      error: (err) => {
-        this.notificationService.error('Error al crear');
-        console.error('Error al enviar lote:', err);
+      error: () => {
+        this.saving.set(false);
+        this.notificationService.error('Error al crear el lote');
       },
     });
   }

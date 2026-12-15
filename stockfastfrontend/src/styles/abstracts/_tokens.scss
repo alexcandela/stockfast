@@ -1,0 +1,118 @@
+/*
+ * Design tokens. Every color, size and radius in the app comes from here.
+ * Dark is the default theme; data-theme="light" on <html> redefines the colors.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0a0c12;
+  --surface: #12151d;
+  --surface-2: #171b25;
+  --surface-hover: #1f2430;
+
+  /* Lines */
+  --border: #232936;
+  --border-strong: #363e50;
+
+  /* Text */
+  --text: #e8eaf1;
+  --text-2: #abb2c3;
+  --text-3: #8790a4;
+
+  /* Accent: actions and selection */
+  --accent: #5b52ea;
+  --accent-hover: #4d44d8;
+  --accent-soft: #211f47;
+  --accent-text: #aaa6ff;
+  --chart: #7c74ff;
+  --brand-panel: #1b1846;
+
+  /* Meaning: only for profit/loss and status */
+  --positive: #2bff88;
+  --positive-soft: #0b2c1c;
+  --negative: #ff7d7d;
+  --negative-soft: #351b1f;
+  --warning: #f0b955;
+  --warning-soft: #30260f;
+
+  --neon-glow: 0 0 22px rgb(43 255 136 / 35%);
+  --accent-glow: 0 4px 18px rgb(91 82 234 / 38%);
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 55%);
+  --focus: 0 0 0 3px rgb(124 116 255 / 35%);
+
+  /* Same in both themes */
+  --on-accent: #ffffff;
+  --neon: #2bff88;
+  --danger: #c02d2d;
+  --danger-hover: #a32424;
+
+  /* Typography */
+  --font: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+
+  /* Spacing (4px scale) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  /* Layout */
+  --gap: var(--sp-4);
+  --sidebar-w: 256px;
+  --control-h: 40px;
+  --transition: 140ms ease;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f9fafb;
+  --surface-hover: #f2f3f7;
+
+  /* Lines */
+  --border: #e3e6ec;
+  --border-strong: #c9ced8;
+
+  /* Text */
+  --text: #171a26;
+  --text-2: #545b6d;
+  --text-3: #6b7285;
+
+  /* Accent: actions and selection */
+  --accent: #4f46e5;
+  --accent-hover: #4038c7;
+  --accent-soft: #eeedfd;
+  --accent-text: #4038c7;
+  --chart: #4f46e5;
+  --brand-panel: #4f46e5;
+
+  /* Meaning: only for profit/loss and status */
+  --positive: #0b7a4b;
+  --positive-soft: #e5f5ed;
+  --negative: #c02d2d;
+  --negative-soft: #fcebeb;
+  --warning: #8f5a00;
+  --warning-soft: #fdf3dc;
+
+  --neon-glow: none;
+  --accent-glow: none;
+  --shadow-pop: 0 8px 24px rgb(23 26 38 / 12%);
+  --focus: 0 0 0 3px rgb(79 70 229 / 28%);
+}

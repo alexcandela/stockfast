@@ -1,18 +1,15 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-buscador-component',
-  imports: [],
   templateUrl: './buscador-component.html',
   styleUrl: './buscador-component.scss',
 })
 export class BuscadorComponent {
-  @Output() search = new EventEmitter<string>();
+  readonly placeholder = input('Buscar producto');
+  readonly search = output<string>();
 
   onInputChange(event: Event) {
-    const value = (event.target as HTMLInputElement).value;
-    // console.log(value);
-
-    this.search.emit(value);
+    this.search.emit((event.target as HTMLInputElement).value);
   }
 }

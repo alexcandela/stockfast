@@ -27,6 +27,13 @@ class ProductController extends Controller
                 ->orderBy('updated_at', 'desc')
                 ->get();
 
+            // Same shipping split as sales and stock totals. The stored value is the one
+            // of the day the lot was created: rounded, and stale once a quantity is edited
+            $lotUnits = Purchase::originalUnitsByPurchase($products->pluck('purchase_id'));
+            $products->each(function ($product) use ($lotUnits) {
+                $product->shipping_cost_per_unit = $product->purchase->shipping_cost / $lotUnits[$product->purchase_id];
+            });
+
             return response()->json([
                 'success' => true,
                 'products' => $products

@@ -1,22 +1,15 @@
-.skeleton-card {
-  background: rgba(26, 26, 26, 0.4);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  padding: 20px;
-  height: 200px;
-  animation: pulse 1.5s ease-in-out infinite;
-  min-height: 200px;
-  height: 100%;
+/* Loading placeholder; the parent sets the height */
+:host {
+  display: block;
+  min-height: 96px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, var(--border) 25%, var(--surface-hover) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
 }
 
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.6;
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
   }
 }

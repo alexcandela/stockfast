@@ -1,6 +1,2 @@
-<div class="card" [ngClass]="type">
-    <div class="card-title">
-        <img [src]="icon()">
-        <p>{{ label }}</p>
-    </div>
-</div>
+<span class="ico" [style.--ico]="icon()"></span>
+<span>{{ label() }}</span>

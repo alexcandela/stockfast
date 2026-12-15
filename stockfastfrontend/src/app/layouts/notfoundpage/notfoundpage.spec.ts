@@ -1,18 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Notfoundpage } from './notfoundpage';
+import { NotFoundPage } from './notfoundpage';
+import { TEST_PROVIDERS } from '../../../testing/providers';
 
-describe('Notfoundpage', () => {
-  let component: Notfoundpage;
-  let fixture: ComponentFixture<Notfoundpage>;
+describe('NotFoundPage', () => {
+  let component: NotFoundPage;
+  let fixture: ComponentFixture<NotFoundPage>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Notfoundpage]
+      imports: [NotFoundPage],
+      providers: TEST_PROVIDERS,
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Notfoundpage);
+    fixture = TestBed.createComponent(NotFoundPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

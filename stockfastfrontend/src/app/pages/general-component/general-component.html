@@ -1,37 +1,113 @@
-<div class="generalpage">
-    <div class="generalpage-item1 card">
-        @if (loading()) {
-        <app-skeleton-component />
-        } @else {
-        <app-sales-chart-component [data]="data" [filter]="filter()" />
-        }
-    </div>
+<ng-template #variation let-value let-missing="missing">
+  @if (value === null) {
+  {{ missing }}
+  } @else {
+  <span class="badge" [class.badge-up]="value >= 0" [class.badge-down]="value < 0">
+    {{ value >= 0 ? '▲' : '▼' }} {{ value | pct: true }}
+  </span>
+  vs. mes anterior
+  }
+</ng-template>
 
-    <div class="generalpage-item2 card" (click)="goToPro()">
-        <div class="pro-container">
-            <p>stockfast.</p><span>PRO</span>
-        </div>
-    </div>
+<div class="page">
+  <header class="page-head">
+    <h1>General</h1>
+    <app-period-filter [value]="filter()" (valueChange)="onFilterSelected($event)" />
+  </header>
 
-    <div class="generalpage-item3">
-        @if (loading()) {
-        <app-skeleton-component />
-        } @else {
-        <app-tips-component [stockTotal]="stockTotal" [stockData]="stockData" />
-        }
+  @if (loading()) {
+  <app-skeleton-component />
+  } @else {
+  <section class="kpis" aria-label="Resumen del periodo">
+    <div class="kpi kpi-lg">
+      <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/profit.svg)"></span></span>
+      <span class="kpi-label">Beneficio neto</span>
+      <span class="kpi-value" [class.positive]="(data()?.ingresos?.netos ?? 0) > 0"
+        [class.negative]="(data()?.ingresos?.netos ?? 0) < 0">{{ data()?.ingresos?.netos | eur }}</span>
+      @if (isMonth() && data(); as d) {
+      <span class="kpi-note">
+        <ng-container [ngTemplateOutlet]="variation"
+          [ngTemplateOutletContext]="{ $implicit: d.ingresos.variacion_mes, missing: 'El mes anterior no tuvo beneficio' }" />
+      </span>
+      }
     </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/ingresos.svg)"></span></span>
+      <span class="kpi-label">Ingresos brutos</span>
+      <span class="kpi-value">{{ data()?.ingresos?.brutos | eur }}</span>
+      <span class="kpi-note">Costes: {{ data()?.ingresos?.costes | eur }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/percent.svg)"></span></span>
+      <span class="kpi-label">Margen bruto</span>
+      <span class="kpi-value">{{ data()?.ingresos?.margen_bruto | pct }}</span>
+      <span class="kpi-note">Beneficio sobre ingresos</span>
+    </div>
+    <div class="kpi kpi-lg">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/sales.svg)"></span></span>
+      <span class="kpi-label">Ventas</span>
+      <span class="kpi-value">{{ data()?.numeroVentas?.quantity ?? '—' }}</span>
+      @if (isMonth() && data(); as d) {
+      <span class="kpi-note">
+        <ng-container [ngTemplateOutlet]="variation"
+          [ngTemplateOutletContext]="{ $implicit: d.numeroVentas.variacion_mes, missing: 'Sin ventas el mes anterior' }" />
+      </span>
+      }
+    </div>
+  </section>
+  }
 
-    <div class="generalpage-item4">
-        @if (loading()) {
-        <app-skeleton-component />
+  <div class="columns fill">
+    <section class="card chart">
+      @if (loading()) {
+      <app-skeleton-component />
+      } @else {
+      <app-sales-chart-component [data]="chartData()" [filter]="filter()" />
+      }
+    </section>
+
+    <div class="side">
+      <section class="card stock">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/stock.svg)"></span> Stock actual</h2>
+          <a class="link" routerLink="/stock">Ver stock</a>
+        </header>
+        <dl class="rows card-body">
+          <div><dt><span class="ico" style="--ico: url(/assets/icons/layers.svg)"></span> Unidades</dt><dd>{{ data()?.stockTotal ?? '—' }}</dd></div>
+          <div><dt><span class="ico" style="--ico: url(/assets/icons/ingresos.svg)"></span> Valor del stock</dt><dd>{{ stock()?.valor_stock | eur }}</dd></div>
+          <div><dt><span class="ico" style="--ico: url(/assets/icons/money.svg)"></span> Valor potencial</dt><dd>{{ stock()?.valor_potencial | eur }}</dd></div>
+          <div>
+            <dt><span class="ico" style="--ico: url(/assets/icons/profit.svg)"></span> Beneficio posible</dt>
+            <dd [class.positive]="(stock()?.posibles_beneficios ?? 0) > 0"
+              [class.negative]="(stock()?.posibles_beneficios ?? 0) < 0">
+              {{ (stock()?.posibles_beneficios | eur: true).replace('+', '+\u00a0') }}
+              <small>{{ (stock()?.beneficio_porcentual | pct: true).replace('+', '+\u00a0') }}</small>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card top-products" [style.flex-grow]="top().length || 1">
+        <h2><span class="ico" style="--ico: url(/assets/icons/trophy.svg)"></span> Más vendidos</h2>
+        @if (top().length) {
+        <ol>
+          @for (product of top(); track product.name) {
+          <li>
+            <span class="truncate">{{ product.name }}</span>
+            <strong>{{ product.quantity }} <small>uds.</small></strong>
+            <span class="bar"><span [style.width.%]="(product.quantity / top()[0].quantity) * 100"></span></span>
+          </li>
+          }
+        </ol>
         } @else {
-        <!-- ✅ AÑADIDO: [initialFilter]="filter()" -->
-        <app-ingresos-component 
-            [initialFilter]="filter()"
-            [ingresos]="ingresos"
-            [numVentas]="numVentas"
-            (filterChange)="onFilterSelected($event)">
-        </app-ingresos-component>
+        <p class="muted">Sin ventas en este periodo.</p>
         }
+      </section>
+
+      <a class="card pro" routerLink="/stockfastpro">
+        <span><strong>stockfast<span class="logo-dot">.</span></strong> <span class="badge badge-pro">PRO</span></span>
+        <span class="muted">Estadísticas, automatización e integraciones</span>
+      </a>
     </div>
+  </div>
 </div>

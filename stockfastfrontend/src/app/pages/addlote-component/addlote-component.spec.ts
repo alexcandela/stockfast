@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AddloteComponent } from './addlote-component';
+import { TEST_PROVIDERS } from '../../../testing/providers';
 
 describe('AddloteComponent', () => {
   let component: AddloteComponent;
@@ -8,7 +9,8 @@ describe('AddloteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AddloteComponent]
+      imports: [AddloteComponent],
+      providers: TEST_PROVIDERS,
     })
     .compileComponents();
 

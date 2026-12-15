@@ -1,0 +1,38 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .ico {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  &-up {
+    background: var(--positive-soft);
+    color: var(--positive);
+  }
+
+  &-down {
+    background: var(--negative-soft);
+    color: var(--negative);
+  }
+
+  &-warning {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+
+  &-pro {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+}

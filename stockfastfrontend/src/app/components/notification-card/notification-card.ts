@@ -1,40 +1,20 @@
-import { Component, Input, OnInit, signal } from '@angular/core';
-import { NgClass } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
+
+const ICONS: Record<string, string> = {
+  info: 'info2',
+  error: 'error',
+  success: 'success',
+  warning: 'warning',
+};
 
 @Component({
   selector: 'app-notification-card',
-  imports: [NgClass],
   templateUrl: './notification-card.html',
   styleUrl: './notification-card.scss',
+  host: { role: 'status', '[class]': 'type()' },
 })
-export class NotificationCard implements OnInit {
-  @Input() type!: string;
-  @Input() label!: string;
-  icon = signal('');
-  
-  constructor() {}
-  
-  private setIcon(type: string) {
-    switch (type) {
-      case 'info':
-        this.icon.set('assets/icons/info2.svg');
-        break;
-      case 'error':
-        this.icon.set('assets/icons/error.svg');
-        break;
-      case 'success':
-        this.icon.set('assets/icons/success.svg');
-        break;
-      case 'warning':
-        this.icon.set('assets/icons/warning.svg');
-        break;
-      default:
-        this.icon.set('');
-        break;
-    }
-  }
-  
-  ngOnInit() {
-    this.setIcon(this.type);
-  }
+export class NotificationCard {
+  readonly type = input.required<string>();
+  readonly label = input.required<string>();
+  readonly icon = computed(() => `url(/assets/icons/${ICONS[this.type()] ?? 'info2'}.svg)`);
 }

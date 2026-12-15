@@ -1,3 +1,36 @@
-<div class="auth-container">
-  <router-outlet></router-outlet>
-</div>
+<main>
+  <span class="logo">stockfast<span class="logo-dot">.</span></span>
+  <div class="form">
+    <router-outlet />
+  </div>
+</main>
+
+<aside aria-hidden="true">
+  <p class="pitch">Compra, vende y mira cuánto ganas.</p>
+  <svg class="curve" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--neon)" stop-opacity="0.35" />
+        <stop offset="1" stop-color="var(--neon)" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path class="area" d="M0 88C10 88 12 80 22 78S38 72 48 66 62 62 72 50 88 38 100 22V100H0Z" />
+    <path class="line" d="M0 88C10 88 12 80 22 78S38 72 48 66 62 62 72 50 88 38 100 22" />
+  </svg>
+  <div class="item item-1">
+    <span class="ico" style="--ico: url(/assets/icons/cat-clothes.svg)"></span>
+    <strong>+12 €</strong>
+  </div>
+  <div class="item item-2">
+    <span class="ico" style="--ico: url(/assets/icons/cat-jewelry.svg)"></span>
+    <strong>+24 €</strong>
+  </div>
+  <div class="item item-3">
+    <span class="ico" style="--ico: url(/assets/icons/cat-shoes.svg)"></span>
+    <strong>+38 €</strong>
+  </div>
+  <div class="item item-4">
+    <span class="ico" style="--ico: url(/assets/icons/cat-watches.svg)"></span>
+    <strong>+65 €</strong>
+  </div>
+</aside>

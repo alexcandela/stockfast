@@ -1,220 +1,133 @@
-<div class="ajustes-container">
-  <div class="ajustes-header">
-    <h1>Configuración</h1>
-    <p>Gestiona tu cuenta y preferencias</p>
-  </div>
+<div class="page">
+  <header class="page-head">
+    <h1>Ajustes</h1>
+  </header>
 
-  <div class="ajustes-content">
-    <!-- Sidebar de navegación -->
-    <div class="ajustes-sidebar card">
-      <nav class="ajustes-nav">
-        <button class="nav-item" [class.active]="activeSection === 'perfil'" (click)="setActiveSection('perfil')">
-          <i class="icon-user"></i>
-          <span>Perfil</span>
-        </button>
-        <button class="nav-item" [class.active]="activeSection === 'seguridad'" (click)="setActiveSection('seguridad')">
-          <i class="icon-lock"></i>
-          <span>Seguridad</span>
-        </button>
-        <button class="nav-item" [class.active]="activeSection === 'plan'" (click)="setActiveSection('plan')">
-          <i class="icon-credit-card"></i>
-          <span>Plan y Facturación</span>
-        </button>
-        <button class="nav-item danger" [disabled]="true" style="display: none;" [class.active]="activeSection === 'avanzado'"
-          (click)="setActiveSection('avanzado')">
-          <i class="icon-alert"></i>
-          <span>Avanzado</span>
-        </button>
-      </nav>
-    </div>
+  <div class="settings fill">
+    <nav class="tabs card" aria-label="Secciones de ajustes">
+      @for (section of sections; track section.id) {
+      <button type="button" [class.active]="activeSection() === section.id"
+        [attr.aria-current]="activeSection() === section.id ? 'true' : null" (click)="activeSection.set(section.id)"><span class="ico" [style.--ico]="section.icon"></span>{{
+        section.label }}</button>
+      }
+    </nav>
 
-    <!-- Contenido principal -->
-    <div class="ajustes-main">
-
-      <!-- Sección: Perfil -->
-      @if (activeSection === 'perfil') {
-      <div class="card section">
-        <div class="section-header">
-          <h2>Información del Perfil</h2>
-          <p>Actualiza tu información personal</p>
+    @switch (activeSection()) {
+    @case ('perfil') {
+    <form class="card" [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+      <header class="card-head"><h2><span class="ico" style="--ico: url(/assets/icons/user.svg)"></span> Información del perfil</h2></header>
+      <div class="card-body">
+        <div class="form-grid pairs">
+          <label class="field">
+            <span class="label">Nombre</span>
+            <input type="text" formControlName="name" autocomplete="given-name">
+            @if (invalid(profileForm, 'name')) {
+            <span class="field-error">Al menos 2 caracteres</span>
+            }
+          </label>
+          <label class="field">
+            <span class="label">Apellidos</span>
+            <input type="text" formControlName="last_name" autocomplete="family-name">
+            @if (invalid(profileForm, 'last_name')) {
+            <span class="field-error">Al menos 2 caracteres</span>
+            }
+          </label>
+        <label class="field">
+          <span class="label">Nombre de usuario</span>
+          <input type="text" formControlName="username" autocomplete="username">
+          @if (profileForm.get('username')?.hasError('duplicate')) {
+          <span class="field-error">El nombre de usuario ya está en uso</span>
+          } @else if (invalid(profileForm, 'username')) {
+          <span class="field-error">Al menos 3 caracteres</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Correo electrónico</span>
+          <input type="email" formControlName="email" autocomplete="email">
+          @if (profileForm.get('email')?.hasError('duplicate')) {
+          <span class="field-error">El correo electrónico ya está registrado</span>
+          } @else if (invalid(profileForm, 'email')) {
+          <span class="field-error">Escribe un correo válido</span>
+          }
+        </label>
         </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Guardar cambios</button>
+        </div>
+      </div>
+    </form>
+    }
 
-        <form [formGroup]="profileForm" (ngSubmit)="updateProfile()">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="name">Nombre</label>
-              <input type="text" id="name" formControlName="name" placeholder="Tu nombre">
-              @if (profileForm.get('name')?.touched && profileForm.get('name')?.errors?.['required']) {
-              <span class="error">El nombre es requerido</span>
-              }
-            </div>
-
-            <div class="form-group">
-              <label for="last_name">Apellidos</label>
-              <input type="text" id="last_name" formControlName="last_name" placeholder="Tu apellido">
-            </div>
+    @case ('seguridad') {
+    <div class="stack">
+      <form class="card" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+        <header class="card-head"><h2><span class="ico" style="--ico: url(/assets/icons/shield.svg)"></span> Cambiar contraseña</h2></header>
+        <div class="card-body">
+          <div class="form-grid">
+          <label class="field">
+            <span class="label">Contraseña actual</span>
+            <input type="password" formControlName="current_password" autocomplete="current-password">
+            @if (passwordForm.get('current_password')?.hasError('incorrect')) {
+            <span class="field-error">La contraseña actual es incorrecta</span>
+            } @else if (invalid(passwordForm, 'current_password')) {
+            <span class="field-error">Escribe tu contraseña actual</span>
+            }
+          </label>
+          <label class="field">
+            <span class="label">Nueva contraseña</span>
+            <input type="password" formControlName="new_password" autocomplete="new-password">
+            <span [class]="invalid(passwordForm, 'new_password') ? 'field-error' : 'field-hint'">
+              Mínimo 8 caracteres, con una mayúscula, un número y un carácter especial
+            </span>
+          </label>
+          <label class="field">
+            <span class="label">Confirmar contraseña</span>
+            <input type="password" formControlName="confirm_password" autocomplete="new-password">
+            @if (passwordForm.hasError('passwordMismatch') && passwordForm.get('confirm_password')?.touched) {
+            <span class="field-error">Las contraseñas no coinciden</span>
+            }
+          </label>
           </div>
-
-          <div class="form-group">
-            <label for="username">Nombre de usuario</label>
-            <input type="text" id="username" formControlName="username" placeholder="@username">
-            @if (profileForm.get('username')?.touched && profileForm.get('username')?.errors?.['required']) {
-            <span class="error">El nombre de usuario es requerido</span>
-            }
-            @if (profileForm.get('username')?.hasError('duplicate')) {
-            <span class="error">El nombre de usuario ya está en uso</span>
-            }
-          </div>
-
-          <div class="form-group">
-            <label for="email">Correo electrónico</label>
-            <input type="email" id="email" formControlName="email" placeholder="tu@email.com">
-            @if (profileForm.get('email')?.touched && profileForm.get('email')?.errors?.['email']) {
-            <span class="error">Ingresa un email válido</span>
-            }
-            @if (profileForm.get('email')?.touched && profileForm.get('email')?.errors?.['required']) {
-            <span class="error">El email es requerido</span>
-            }
-            @if (profileForm.get('email')?.hasError('duplicate')) {
-            <span class="error">El correo electrónico ya está registrado</span>
-            }
-          </div>
-
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">
-              {{ loading ? 'Guardando...' : 'Guardar cambios' }}
-            </button>
-          </div>
-        </form>
-      </div>
-      }
-
-      <!-- Sección: Seguridad -->
-      @if (activeSection === 'seguridad') {
-      <div class="card section">
-        <div class="section-header">
-          <h2>Seguridad</h2>
-          <p>Actualiza tu contraseña y gestiona la seguridad de tu cuenta</p>
-        </div>
-
-        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
-          <div class="form-group">
-            <label for="current_password">Contraseña actual</label>
-            <input type="password" id="current_password" formControlName="current_password"
-              placeholder="Tu contraseña actual">
-            @if (passwordForm.get('current_password')?.touched &&
-            passwordForm.get('current_password')?.errors?.['incorrect']) {
-            <span class="error">La contraseña actual es incorrecta</span>
-            } @if (passwordForm.get('current_password')?.touched &&
-            passwordForm.get('current_password')?.errors?.['required']) {
-            <span class="error">La contraseña actual es requerida</span>
-            }
-          </div>
-
-          <div class="form-group">
-            <label for="new_password">Nueva contraseña</label>
-            <input type="password" id="new_password" formControlName="new_password" placeholder="Mínimo 8 caracteres">
-            <span class="hint">Usa al menos 8 caracteres con letras, números y caracteres especiales</span>
-            @if (passwordForm.get('new_password')?.touched && passwordForm.get('new_password')?.errors?.['required']) {
-            <span class="error">La nueva contraseña es requerida</span>
-            }
-            @if (passwordForm.get('new_password')?.touched && passwordForm.get('new_password')?.errors?.['minlength']) {
-            <span class="error">La nueva contraseña debe tener al menos 8 caracteres</span>
-            }
-            @if (passwordForm.get('new_password')?.touched && passwordForm.get('new_password')?.errors?.['pattern']) {
-            <span class="error">La nueva contraseña debe tener al menos una letra mayúscula, un número y un carácter especial</span>
-            }
-          </div>
-
-          <div class="form-group">
-            <label for="confirm_password">Confirmar contraseña</label>
-            <input type="password" id="confirm_password" formControlName="confirm_password"
-              placeholder="Repite la nueva contraseña">
-            @if (passwordForm.errors?.['passwordMismatch'] && passwordForm.get('confirm_password')?.touched) {
-            <span class="error">Las contraseñas no coinciden</span>
-            }
-            @if (passwordForm.get('confirm_password')?.touched && passwordForm.get('confirm_password')?.errors?.['required']) {
-              <span class="error">La contraseña de confirmación es requerida</span>
-            }
-            @if (passwordForm.get('confirm_password')?.touched && passwordForm.get('confirm_password')?.errors?.['minlength']) {
-            <span class="error">La contraseña de confirmación debe tener al menos 8 caracteres</span>
-            }
-            @if (passwordForm.get('confirm_password')?.touched && passwordForm.get('confirm_password')?.errors?.['pattern']) {
-            <span class="error">La contraseña de confirmación debe tener al menos una letra mayúscula, un número y un carácter especial</span>
-            }
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">
-              Cambiar contraseña
-            </button>
-          </div>
-        </form> 
-
-        <div class="security-info">
-          <h3>Seguridad adicional</h3>
-          <div class="info-item">
-            <i class="icon-shield"></i>
-            <div>
-              <strong>Autenticación de dos factores</strong>
-              <p>Próximamente disponible</p>
-            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">Cambiar contraseña</button>
           </div>
         </div>
-      </div>
-      }
+      </form>
 
-      <!-- Sección: Plan y Facturación -->
-      @if (activeSection === 'plan') {
-      <div class="card section">
-        <div class="section-header">
-          <h2>Plan y Facturación</h2>
-          <p>Gestiona tu suscripción y métodos de pago</p>
+      <section class="card row-card">
+        <div>
+          <h2>Autenticación de dos factores</h2>
+          <p class="muted">Una capa extra de seguridad para tu cuenta</p>
         </div>
-
-        <div class="plan-current">
-          <div class="plan-badge">Plan Actual</div>
-          <h3>Free</h3>
-          <p class="plan-price">€0/mes</p>
-          <button class="btn btn-primary">Actualizar a Pro</button>
-        </div>
-
-        <div class="plan-features">
-          <h3>Características de tu plan</h3>
-          <ul>
-            <li>✓ Hasta 50 productos</li>
-            <li>✓ Ventas ilimitadas</li>
-            <li>✗ Análisis avanzados</li>
-            <li>✗ Exportación de datos</li>
-          </ul>
-        </div>
-      </div>
-      }
-
-      <!-- Sección: Avanzado -->
-      @if (activeSection === 'avanzado') {
-      <div class="card section danger-section">
-        <div class="section-header">
-          <h2>Configuración Avanzada</h2>
-          <p>Opciones irreversibles - procede con precaución</p>
-        </div>
-
-        <div class="danger-zone">
-          <h3>Zona de Peligro</h3>
-
-          <div class="danger-item">
-            <div>
-              <strong>Eliminar cuenta</strong>
-              <p>Una vez eliminada, no podrás recuperar tu cuenta ni tus datos</p>
-            </div>
-            <button class="btn btn-danger" (click)="deleteAccount()">
-              Eliminar cuenta
-            </button>
-          </div>
-        </div>
-      </div>
-      }
-
+        <span class="badge">Próximamente</span>
+      </section>
     </div>
+    }
+
+    @case ('plan') {
+    <section class="card">
+      <header class="card-head">
+        <h2><span class="ico" style="--ico: url(/assets/icons/card.svg)"></span> Plan y facturación</h2>
+        <span class="badge badge-pro">Plan actual: {{ isPro ? 'Pro' : 'Free' }}</span>
+      </header>
+      <div class="card-body">
+        <ul class="features">
+          @for (feature of features; track feature.label) {
+          <li [class.muted]="!feature.included">
+            <span [class.positive]="feature.included" aria-hidden="true">{{ feature.included ? '✓' : '✗' }}</span>
+            <span class="sr-only">{{ feature.included ? 'Incluido:' : 'No incluido:' }}</span>
+            {{ feature.label }}
+          </li>
+          }
+        </ul>
+        @if (!isPro) {
+        <div class="form-actions">
+          <a class="btn btn-primary" routerLink="/stockfastpro"><span class="ico" style="--ico: url(/assets/icons/crown.svg)"></span> Actualizar a Pro</a>
+        </div>
+        }
+      </div>
+    </section>
+    }
+    }
   </div>
 </div>

@@ -1,200 +1,114 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { NgClass } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { BuscadorComponent } from '../../components/buscador-component/buscador-component';
+import { SkeletonComponent } from '../../components/skeleton-component/skeleton-component';
+import { categoryIcon } from '../../core/constants/categories';
+import { Product } from '../../core/interfaces/product';
+import { Venta } from '../../core/interfaces/venta';
+import { EurPipe, PctPipe } from '../../core/pipes/format-pipes';
+import { NotificationService } from '../../core/services/notification-service';
+import { ProductService } from '../../core/services/product-service';
+import { SaleService } from '../../core/services/sale-service';
+import { bestMonth, GroupBy, groupStats, margin, roi, Stats, totalStats } from '../../core/utils/stats';
+import { normalize } from '../../core/utils/table';
+import { SalesChartComponent } from '../general-component/sales-chart-component/sales-chart-component';
 
-// Interfaces
-export interface ProductoEnLote {
-  id: number;
-  name: string;
-  quantity: number;
-  purchase_price: number;
-  estimated_sale_price: number;
-}
+const SORTS: Record<string, (stats: Stats) => number> = {
+  benefit: (s) => s.benefit,
+  revenue: (s) => s.revenue,
+  units: (s) => s.units,
+  roi: (s) => roi(s) ?? -Infinity,
+};
 
-export interface Lote {
-  id: number;
-  name: string;
-  created_at: string;
-  shipping_cost: number;
-  inversion: number;
-  ingresos: number;
-  beneficio: number;
-  roi: number;
-  vendidos: number;
-  total: number;
-  stock: number;
-  productos: ProductoEnLote[];
-}
-
-export interface ProductoResumen {
-  id: number;
-  name: string;
-  num_lotes: number;
-  vendidos: number;
-  stock: number;
-  beneficio: number;
-  roi: number;
-}
-
+/** Profit, revenue and costs of one product or lot, or of all of them. */
 @Component({
   selector: 'app-estadisticas-component',
-  standalone: true,
-  imports: [CommonModule, FormsModule, NgClass],
+  imports: [BuscadorComponent, SkeletonComponent, SalesChartComponent, DatePipe, EurPipe, PctPipe],
   templateUrl: './estadisticas-component.html',
   styleUrl: './estadisticas-component.scss',
 })
 export class EstadisticasComponent implements OnInit {
-  // ── Estado ────────────────────────────────────────
-  activeTab: 'lotes' | 'productos' = 'lotes';
-  searchLote = '';
-  searchProducto = '';
-  filterEstado: 'todos' | 'activo' | 'liquidado' = 'todos';
-  sortProducto: 'beneficio' | 'ventas' | 'roi' = 'beneficio';
+  private readonly saleService = inject(SaleService);
+  private readonly productService = inject(ProductService);
+  private readonly notificationService = inject(NotificationService);
 
-  loading = signal(true);
-  lotes = signal<Lote[]>([]);
-  productos = signal<ProductoResumen[]>([]);
+  readonly categoryIcon = categoryIcon;
+  readonly loading = signal(true);
+  private readonly sales = signal<Venta[]>([]);
+  private readonly stock = signal<Product[]>([]);
 
-  // ── Stats globales ────────────────────────────────
-  totalInversion = computed(() =>
-    this.lotes()
-      .reduce((acc, l) => acc + l.inversion, 0)
-      .toFixed(2),
+  readonly by = signal<GroupBy>('product');
+  /** "YYYY", or empty for all the history */
+  readonly year = signal('');
+  readonly search = signal('');
+  readonly status = signal('');
+  readonly sort = signal('benefit');
+  private readonly selectedKey = signal<string | null>(null);
+
+  readonly years = computed(() =>
+    [...new Set(this.sales().map((sale) => `${sale.sale_date}`.slice(0, 4)))].sort().reverse(),
   );
 
-  totalBeneficio = computed(() =>
-    this.lotes()
-      .reduce((acc, l) => acc + l.beneficio, 0)
-      .toFixed(2),
+  private readonly periodSales = computed(() =>
+    this.sales().filter((sale) => `${sale.sale_date}`.startsWith(this.year())),
+  );
+  private readonly groups = computed(() => groupStats(this.periodSales(), this.stock(), this.by()));
+
+  readonly all = computed(() =>
+    totalStats(this.periodSales(), this.stock(), this.by() === 'lot' ? 'Todos los lotes' : 'Todos los productos'),
   );
 
-  totalRoi = computed(() => {
-    const inv = this.lotes().reduce((acc, l) => acc + l.inversion, 0);
-    const ben = this.lotes().reduce((acc, l) => acc + l.beneficio, 0);
-    return inv > 0 ? +((ben / inv) * 100).toFixed(2) : 0;
+  readonly rows = computed(() => {
+    const term = normalize(this.search());
+    const value = SORTS[this.sort()];
+    return this.groups()
+      .filter((group) => normalize(`${group.name} ${group.detail}`).includes(term))
+      .filter((group) => !this.status() || group.stockUnits > 0 === (this.status() === 'stock'))
+      .sort((a, b) => value(b) - value(a));
   });
 
-  lotesActivos = computed(() => this.lotes().filter((l) => l.stock > 0).length);
+  /** What the figures show: the chosen row, or everything. */
+  readonly current = computed(
+    () => this.groups().find((group) => group.key === this.selectedKey()) ?? this.all(),
+  );
+  readonly roi = computed(() => roi(this.current()));
+  readonly margin = computed(() => margin(this.current()));
+  readonly bestMonth = computed(() => bestMonth(this.current()));
+  readonly lastSale = computed(() => {
+    const dates = this.current().sales.map((sale) => `${sale.sale_date}`).sort();
+    return dates[dates.length - 1] ?? null;
+  });
+  readonly chartData = computed(() =>
+    this.current().sales.map((sale) => ({ sale_date: `${sale.sale_date}`, quantity: sale.benefit })),
+  );
 
-  // ── Filtros lotes ─────────────────────────────────
-  get lotesFiltrados(): Lote[] {
-    return this.lotes().filter((l) => {
-      const matchSearch = l.name.toLowerCase().includes(this.searchLote.toLowerCase());
-      const matchEstado =
-        this.filterEstado === 'todos' ||
-        (this.filterEstado === 'activo' && l.stock > 0) ||
-        (this.filterEstado === 'liquidado' && l.stock === 0);
-      return matchSearch && matchEstado;
+  ngOnInit() {
+    forkJoin({ sales: this.saleService.getSales(), stock: this.productService.getProducts() }).subscribe({
+      next: ({ sales, stock }) => {
+        this.sales.set(sales.data);
+        this.stock.set(stock.products);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.notificationService.error('Error al obtener las estadísticas');
+      },
     });
   }
 
-  // ── Filtros y orden productos ─────────────────────
-  get productosFiltrados(): ProductoResumen[] {
-    return this.productos()
-      .filter((p) => p.name.toLowerCase().includes(this.searchProducto.toLowerCase()))
-      .sort((a, b) => {
-        if (this.sortProducto === 'beneficio') return b.beneficio - a.beneficio;
-        if (this.sortProducto === 'ventas') return b.vendidos - a.vendidos;
-        if (this.sortProducto === 'roi') return b.roi - a.roi;
-        return 0;
-      });
+  select(key: string | null) {
+    this.selectedKey.set(key);
   }
 
-  constructor(private router: Router) {}
-
-  ngOnInit(): void {
-    this.loadData();
+  groupBy(by: GroupBy) {
+    this.by.set(by);
+    this.selectedKey.set(null);
   }
 
-  private loadData(): void {
-    this.loading.set(true);
-
-    // TODO: sustituir por llamada al servicio real
-    // this.lotesService.getLotes().subscribe(res => {
-    //   this.lotes.set(res.lotes);
-    //   this.productos.set(res.productos);
-    //   this.loading.set(false);
-    // });
-
-    // Datos de ejemplo hasta tener el endpoint
-    this.lotes.set([
-      {
-        id: 1,
-        name: 'Birkenstock Verano 2024',
-        created_at: '2024-03-15',
-        shipping_cost: 30,
-        inversion: 450,
-        ingresos: 620,
-        beneficio: 170,
-        roi: 37.78,
-        vendidos: 14,
-        total: 20,
-        stock: 6,
-        productos: [
-          { id: 1, name: 'Talla 37', quantity: 3, purchase_price: 22, estimated_sale_price: 35 },
-          { id: 2, name: 'Talla 38', quantity: 5, purchase_price: 22, estimated_sale_price: 35 },
-          { id: 3, name: 'Talla 39', quantity: 8, purchase_price: 22, estimated_sale_price: 35 },
-        ],
-      },
-      {
-        id: 2,
-        name: 'Nike Air Max Lote 1',
-        created_at: '2024-01-10',
-        shipping_cost: 50,
-        inversion: 800,
-        ingresos: 800,
-        beneficio: 0,
-        roi: 0,
-        vendidos: 10,
-        total: 10,
-        stock: 0,
-        productos: [
-          { id: 4, name: 'Talla 41', quantity: 0, purchase_price: 40, estimated_sale_price: 80 },
-          { id: 5, name: 'Talla 42', quantity: 0, purchase_price: 40, estimated_sale_price: 80 },
-        ],
-      },
-    ]);
-
-    this.productos.set([
-      {
-        id: 1,
-        name: 'Birkenstock Talla 37',
-        num_lotes: 2,
-        vendidos: 18,
-        stock: 3,
-        beneficio: 234,
-        roi: 42.5,
-      },
-      {
-        id: 2,
-        name: 'Birkenstock Talla 38',
-        num_lotes: 1,
-        vendidos: 10,
-        stock: 5,
-        beneficio: 120,
-        roi: 28.3,
-      },
-      {
-        id: 3,
-        name: 'Nike Air Max Talla 41',
-        num_lotes: 1,
-        vendidos: 10,
-        stock: 0,
-        beneficio: 95,
-        roi: 18.1,
-      },
-    ]);
-
-    this.loading.set(false);
-  }
-
-  goToLote(id: number): void {
-    this.router.navigate(['/lotes', id]);
-  }
-
-  goToProducto(id: number): void {
-    this.router.navigate(['/productos', id]);
+  /** Average of an amount per sold unit. */
+  perUnit(amount: number): number | null {
+    const { units } = this.current();
+    return units ? amount / units : null;
   }
 }

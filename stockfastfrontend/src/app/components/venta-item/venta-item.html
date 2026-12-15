@@ -1,114 +1,79 @@
-<div class="venta-container">
-  <div class="venta-item">
-
-    <div class="venta-product">
-      <div class="product-info">
-        <span class="product-name">{{ venta.product.name }}</span>
-        <span class="product-category">{{ venta.product.category!.name}}</span>
-      </div>
-    </div>
-
-    <div class="venta-purchase">
-      <span class="price">{{ venta.product.size }}</span>
-    </div>
-
-    <div class="venta-date">
-      {{ venta.sale_date | date:'dd/MM/yyyy' }}
-    </div>
-
-    <div class="venta-purchase">
-      <span class="price">{{ venta.product.purchase_price }} €</span>
-    </div>
-
-    <div class="venta-shipping">
-      <span class="shipping-cost">+{{ venta.shipping_cost || 0}} €</span>
-    </div>
-
-    <div class="venta-purchase">
-      <span class="price">{{ venta.quantity }}</span>
-    </div>
-
-    <div class="venta-sale">
-      <span class="sale-price">{{ venta.sale_price }} €</span>
-    </div>
-
-    <div class="venta-benefit">
-      <span class="benefit-amount" [ngClass]="getBenefitClass()">
-        {{ venta.benefit > 0 ? '+' : '' }}{{ venta.benefit || 0}} €
-      </span>
-      <span class="benefit-percent">
-        ({{ venta.benefitPercent.toFixed(1) }}%)
-      </span>
-    </div>
-
-    <div class="venta-actions">
-      <button class="action-btn edit" (click)="onEdit()">
-        <img src="assets/icons/edit.svg" alt="edit">
+<tr class="row">
+  <td class="cell-main">
+    <div class="truncate" [title]="venta().product.name">{{ venta().product.name }}</div>
+    <small class="muted cat"><span class="ico" [style.--ico]="categoryIcon(venta().product.category_id)"></span> {{ venta().product.category?.name }}</small>
+  </td>
+  <td data-label="Talla">{{ venta().product.size || '—' }}</td>
+  <td class="num" data-label="Fecha">{{ venta().sale_date | date: 'dd/MM/yyyy' }}</td>
+  <td class="right" data-label="Cantidad">{{ venta().quantity }}</td>
+  <td class="right" data-label="Compra/ud.">{{ venta().purchase_price | eur }}</td>
+  <td class="right muted" data-label="Envío/ud.">{{ venta().shipping_cost | eur }}</td>
+  <td class="right" data-label="Venta/ud.">{{ venta().sale_price | eur }}</td>
+  <td class="right" data-label="Beneficio">
+    <strong [class.positive]="venta().benefit >= 0" [class.negative]="venta().benefit < 0">{{ venta().benefit | eur: true }}</strong>
+  </td>
+  <td class="right muted" data-label="Margen">{{ venta().benefitPercent | pct }}</td>
+  <td class="cell-actions">
+    <div class="actions">
+      <button type="button" class="btn-icon" [class.active]="activeForm() === 'edit'" title="Editar"
+        [attr.aria-label]="'Editar venta de ' + venta().product.name" (click)="toggleForm('edit')">
+        <span class="ico" style="--ico: url(/assets/icons/edit.svg)"></span>
       </button>
-      <button class="action-btn delete" (click)="onDelete()">
-        <img src="assets/icons/delete.svg" alt="delete">
+      <button type="button" class="btn-icon danger" [class.active]="activeForm() === 'delete'" title="Eliminar"
+        [attr.aria-label]="'Eliminar venta de ' + venta().product.name" (click)="toggleForm('delete')">
+        <span class="ico" style="--ico: url(/assets/icons/delete.svg)"></span>
       </button>
     </div>
-  </div>
+  </td>
+</tr>
 
-  <!-- Formularios expandibles -->
-  <div class="venta-form" [ngClass]="{ 'opened': show() }">
-    <!-- Formulario de eliminación -->
-    @if (activeForm() === 'delete') {
-    <form [formGroup]="deleteForm" class="deleteForm" (ngSubmit)="deleteVenta(venta.id!)">
-      <button type="submit" class="ventaFormBtn">Eliminar</button>
-      <button type="button" class="ventaFormBtn cancelBtn" (click)="toggleForm('delete')">Cancelar</button>
-    </form>
-    }
-
-    <!-- Formulario de edición -->
-    @if (activeForm() === 'edit') {
-    <form [formGroup]="editForm" class="editForm" (ngSubmit)="editSale()">
-      <div class="forminputs">
-        <div class="input">
-          <label for="edit_sale_price">Precio de venta</label>
-          <input type="number" id="edit_sale_price" placeholder="0.00" formControlName="sale_price">
-          <div class="errorMessageContainer">
-            @if (editForm.get('sale_price')?.touched && editForm.get('sale_price')?.errors?.['required']) {
-            <small class="errorMessage">El precio es requerido</small>
-            }
-            @else if (editForm.get('sale_price')?.touched && editForm.get('sale_price')?.errors?.['min']) {
-            <small class="errorMessage">El precio debe ser mayor a 0</small>
-            }
-          </div>
-        </div>
-
-        <div class="input">
-          <label for="edit_quantity">Cantidad</label>
-          <input type="number" id="edit_quantity" placeholder="1" formControlName="quantity">
-          <div class="errorMessageContainer">
-            @if (editForm.get('quantity')?.touched && editForm.get('quantity')?.errors?.['required']) {
-            <small class="errorMessage">La cantidad es requerida</small>
-            }
-            @else if (editForm.get('quantity')?.touched && editForm.get('quantity')?.errors?.['min']) {
-            <small class="errorMessage">Mínimo 1</small>
-            }
-          </div>
-        </div>
-
-        <div class="input">
-          <label for="edit_sale_date">Fecha de venta</label>
-          <input type="date" id="edit_sale_date" formControlName="sale_date">
-          <div class="errorMessageContainer">
-            @if (editForm.get('sale_date')?.touched && editForm.get('sale_date')?.errors?.['required']) {
-            <small class="errorMessage">La fecha es requerida</small>
-            } @else if (editForm.get('sale_date')?.touched && editForm.get('sale_date')?.errors?.['fechaFutura']) {
-            <small class="errorMessage">La fecha no puede ser futura</small>
-            }
-          </div>
-        </div>
+@switch (activeForm()) {
+@case ('edit') {
+<tr class="row-form" appReveal>
+  <td colspan="10">
+    <form [formGroup]="editForm" (ngSubmit)="editSale()">
+      <div class="form-grid">
+        <label class="field">
+          <span class="label">Precio de venta por unidad (€)</span>
+          <input type="number" step="0.01" inputmode="decimal" formControlName="sale_price">
+          @if (editForm.controls.sale_price.touched && editForm.controls.sale_price.invalid) {
+          <span class="field-error">Escribe el precio de venta</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Cantidad</span>
+          <input type="number" inputmode="numeric" formControlName="quantity">
+          @if (editForm.controls.quantity.touched && editForm.controls.quantity.invalid) {
+          <span class="field-error">Mínimo 1</span>
+          }
+        </label>
+        <label class="field">
+          <span class="label">Fecha de venta</span>
+          <input type="date" formControlName="sale_date">
+          @if (editForm.controls.sale_date.touched && editForm.controls.sale_date.errors; as errors) {
+          <span class="field-error">{{ errors['fechaFutura'] ? 'La fecha no puede ser futura' : 'Elige una fecha' }}</span>
+          }
+        </label>
       </div>
-
-      <div class="editForm-buttonContainer">
-        <button type="submit" class="ventaFormBtn">Guardar cambios</button>
-        <button type="button" class="ventaFormBtn cancelBtn" (click)="toggleForm('edit')">Cancelar</button>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">Guardar cambios</button>
+        <button type="button" class="btn" (click)="toggleForm('edit')">Cancelar</button>
       </div>
     </form>
-    }
-  </div>
-</div>
+  </td>
+</tr>
+}
+@case ('delete') {
+<tr class="row-form" appReveal>
+  <td colspan="10">
+    <form (ngSubmit)="deleteVenta()">
+      <p>¿Eliminar esta venta? Se devolverán {{ venta().quantity }} ud. al stock.</p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger" [disabled]="saving()">Eliminar venta</button>
+        <button type="button" class="btn" (click)="toggleForm('delete')">Cancelar</button>
+      </div>
+    </form>
+  </td>
+</tr>
+}
+}

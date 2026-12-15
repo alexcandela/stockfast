@@ -1,58 +1,47 @@
-// dashboard-layout.ts
-import { Component, HostListener, signal, AfterViewInit, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 import { UserComponent } from '../../components/user-component/user-component';
-import { CommonModule } from '@angular/common';
 import { Authservice } from '../../core/services/authservice';
+import { ThemeService } from '../../core/services/theme-service';
+
+interface MenuItem {
+  path: string;
+  label: string;
+  icon: string;
+}
 
 @Component({
   selector: 'app-dashboard-layout',
-  standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, UserComponent, CommonModule],
+  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, UserComponent],
   templateUrl: './dashboard-layout.html',
-  styleUrl: './dashboard-layout.scss'
+  styleUrl: './dashboard-layout.scss',
 })
-export class DashboardLayout implements AfterViewInit, OnInit {
-  show = signal(true);
-  userPlan: string | null = 'Free';
+export class DashboardLayout {
+  /** Only used below the desktop breakpoint, where the menu is a drawer. */
+  readonly menuOpen = signal(false);
+  readonly themeService = inject(ThemeService);
+  readonly isPro = inject(Authservice).getUserPlan()?.toLowerCase() === 'pro';
 
-  constructor(private authService: Authservice) {}
+  readonly mainMenu: MenuItem[] = [
+    { path: '/general', label: 'General', icon: 'home' },
+    { path: '/stock', label: 'Stock', icon: 'stock' },
+    { path: '/addlote', label: 'Añadir lote', icon: 'add' },
+    { path: '/ventas', label: 'Ventas', icon: 'sales' },
+  ];
 
-  toggle() {
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-      this.show.set(!this.show());
-    }
-  }
+  readonly proMenu: MenuItem[] = [
+    { path: '/seo', label: 'SEO', icon: 'seo' },
+    { path: '/estadisticas', label: 'Estadísticas', icon: 'analytics' },
+    { path: '/automatizacion', label: 'Automatización', icon: 'bot' },
+    { path: '/integraciones', label: 'Integraciones', icon: 'integrations' },
+    { path: '/api', label: 'Acceso API', icon: 'api' },
+    { path: '/soporte', label: 'Soporte', icon: 'support' },
+  ];
 
-  ngAfterViewInit() {
-    if (typeof window !== 'undefined') {
-      this.checkScreenSize();
-    }
-  }
+  readonly settings: MenuItem = { path: '/ajustes', label: 'Ajustes', icon: 'settings' };
 
-  @HostListener('window:resize', [])
-  onResize() {
-    if (typeof window !== 'undefined') {
-      this.checkScreenSize();
-    }
-  }
-
-  private checkScreenSize() {
-    if (typeof window !== 'undefined') {
-      const isDesktop = window.innerWidth >= 1024;
-      if (isDesktop) {
-        this.show.set(true);
-      } else {
-        this.show.set(false);
-      }
-    }
-  }
-
-  ngOnInit(): void {
-    this.userPlan = this.authService.getUserPlan();
-  }
-
-  isPro(): boolean {
-    return this.userPlan?.toLowerCase() === 'pro';
+  iconUrl(icon: string) {
+    return `url(/assets/icons/${icon}.svg)`;
   }
 }

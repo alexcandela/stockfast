@@ -1,108 +1,59 @@
-<!-- dashboard-layout.html -->
-<div class="app-container">
-      <aside class="sidebar" [class.sidebar-hidden]="!show()">
-            <div class="sidebar-logo">
-                  <h1>stockfast.</h1>
-            </div>
-            <nav class="sidebar-menu">
-                  <ul>
-                        <hr />
-                        <li>
-                              <a class="sidebarbtn" routerLink="/general" routerLinkActive="active">
-                                    <img src="assets/icons/home.svg" alt="home-icon" />
-                                    <span>General</span>
-                              </a>
-                        </li>
-                        <li>
-                              <a class="sidebarbtn" routerLink="/stock" routerLinkActive="active">
-                                    <img src="assets/icons/stock.svg" alt="stock-icon" />
-                                    <span>Stock</span>
-                              </a>
-                        </li>
-                        <li>
-                              <a class="sidebarbtn" routerLink="/addlote" routerLinkActive="active">
-                                    <img src="assets/icons/add.svg" alt="add-icon" />
-                                    <span>Añadir Lote</span>
-                              </a>
-                        </li>
-                        <li>
-                              <a class="sidebarbtn" routerLink="/ventas" routerLinkActive="active">
-                                    <img src="assets/icons/sales.svg" alt="sales-icon" />
-                                    <span>Ventas</span>
-                              </a>
-                        </li>
-                        <hr />
+<ng-template #link let-item>
+  <a class="menu-link" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+    (click)="menuOpen.set(false)">
+    <span class="ico" [style.--ico]="iconUrl(item.icon)"></span>
+    {{ item.label }}
+  </a>
+</ng-template>
 
-                        <div class="pro-section">
-                              <li>
-                                    <a class="sidebarbtn" routerLink="/seo" routerLinkActive="active"
-                                          [class.disabled]="!isPro()" [attr.tabindex]="!isPro() ? -1 : null"
-                                          [attr.aria-disabled]="!isPro()" (click)="!isPro() && $event.preventDefault()">
-                                          <img src="assets/icons/seo.svg" alt="seo-icon" />
-                                          <span>Seo</span>
-                                          <span class="pro-badge" *ngIf="!isPro()">PRO</span>
-                                    </a>
-                              </li>
-                              <li>
-                                    <a class="sidebarbtn" routerLink="/estadisticas" routerLinkActive="active"
-                                          [class.disabled]="!isPro()" [attr.tabindex]="!isPro() ? -1 : null"
-                                          [attr.aria-disabled]="!isPro()" (click)="!isPro() && $event.preventDefault()">
-                                          <img src="assets/icons/analytics.svg" alt="analytics-icon" />
-                                          <span>Estadísticas</span>
-                                          <span class="pro-badge" *ngIf="!isPro()">PRO</span>
-                                    </a>
-                              </li>
-                              <li>
-                                    <a class="sidebarbtn" routerLink="/automatizacion" routerLinkActive="active"
-                                          [class.disabled]="!isPro()" [attr.tabindex]="!isPro() ? -1 : null"
-                                          [attr.aria-disabled]="!isPro()" (click)="!isPro() && $event.preventDefault()">
-                                          <img src="assets/icons/bot.svg" alt="automation-icon" />
-                                          <span>Automatización</span>
-                                          <span class="pro-badge" *ngIf="!isPro()">PRO</span>
-                                    </a>
-                              </li>
-                              <li>
-                                    <a class="sidebarbtn" routerLink="/integraciones" routerLinkActive="active"
-                                          [class.disabled]="!isPro()" [attr.tabindex]="!isPro() ? -1 : null"
-                                          [attr.aria-disabled]="!isPro()" (click)="!isPro() && $event.preventDefault()">
-                                          <img src="assets/icons/integrations.svg" alt="integrations-icon" />
-                                          <span>Integraciones</span>
-                                          <span class="pro-badge" *ngIf="!isPro()">PRO</span>
-                                    </a>
-                              </li>
-                              <li>
-                                    <a class="sidebarbtn" routerLink="/api" routerLinkActive="active"
-                                          [class.disabled]="!isPro()" [attr.tabindex]="!isPro() ? -1 : null"
-                                          [attr.aria-disabled]="!isPro()" (click)="!isPro() && $event.preventDefault()">
-                                          <img src="assets/icons/api.svg" alt="api-icon" />
-                                          <span>Acceso API</span>
-                                          <span class="pro-badge" *ngIf="!isPro()">PRO</span>
-                                    </a>
-                              </li>
-                              <li>
-                                    <a class="sidebarbtn" routerLink="/soporte" routerLinkActive="active"
-                                          [class.disabled]="!isPro()" [attr.tabindex]="!isPro() ? -1 : null"
-                                          [attr.aria-disabled]="!isPro()" (click)="!isPro() && $event.preventDefault()">
-                                          <img src="assets/icons/support.svg" alt="support-icon" />
-                                          <span>Soporte</span>
-                                          <span class="pro-badge" *ngIf="!isPro()">PRO</span>
-                                    </a>
-                              </li>
-                        </div>
-                        <hr />
-                        <li>
-                              <a class="sidebarbtn" routerLink="/ajustes" routerLinkActive="active">
-                                    <img src="assets/icons/settings.svg" alt="settings-icon" />
-                                    <span>Ajustes</span>
-                              </a>
-                        </li>
-                  </ul>
-            </nav>
-            <app-user-component />
-      </aside>
+<header class="topbar">
+  <button type="button" class="btn-icon" aria-label="Abrir menú" [attr.aria-expanded]="menuOpen()"
+    (click)="menuOpen.set(true)">☰</button>
+  <span class="logo">stockfast<span class="logo-dot">.</span></span>
+</header>
 
-      <main class="main">
-            <button class="menu-toggle" (click)="toggle()">☰</button>
-            <router-outlet></router-outlet>
-      </main>
-</div>
+@if (menuOpen()) {
+<div class="backdrop" (click)="menuOpen.set(false)"></div>
+}
+
+<aside class="sidebar" [class.open]="menuOpen()" (keydown.escape)="menuOpen.set(false)">
+  <a class="logo" routerLink="/general">stockfast<span class="logo-dot">.</span></a>
+
+  <nav aria-label="Principal">
+    <ul>
+      @for (item of mainMenu; track item.path) {
+      <li><ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" /></li>
+      }
+    </ul>
+
+    <p class="menu-title">Herramientas Pro</p>
+    <ul>
+      @for (item of proMenu; track item.path) {
+      <li>
+        @if (isPro) {
+        <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" />
+        } @else {
+        <a class="menu-link locked" routerLink="/stockfastpro" [attr.aria-label]="item.label + ', incluido en Pro'">
+          <span class="ico" [style.--ico]="iconUrl(item.icon)"></span>
+          {{ item.label }}
+          <span class="badge badge-pro">PRO</span>
+        </a>
+        }
+      </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="sidebar-foot">
+    <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: settings }" />
+    <button type="button" class="menu-link" (click)="themeService.toggle()">
+      <span class="ico" [style.--ico]="iconUrl(themeService.theme() === 'dark' ? 'sun' : 'moon')"></span>
+      {{ themeService.theme() === 'dark' ? 'Modo claro' : 'Modo oscuro' }}
+    </button>
+    <app-user-component />
+  </div>
+</aside>
+
+<main class="main">
+  <router-outlet />
+</main>

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DashboardLayout } from './dashboard-layout';
+import { TEST_PROVIDERS } from '../../../testing/providers';
 
 describe('DashboardLayout', () => {
   let component: DashboardLayout;
@@ -8,7 +9,8 @@ describe('DashboardLayout', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DashboardLayout]
+      imports: [DashboardLayout],
+      providers: TEST_PROVIDERS,
     })
     .compileComponents();
 

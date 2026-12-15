@@ -1,0 +1,12 @@
+/*
+ * Icon painted with the current text color.
+ * Usage: <span class="ico" style="--ico: url(/assets/icons/home.svg)"></span>
+ */
+.ico {
+  flex: none;
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  mask: var(--ico) center / contain no-repeat;
+}
