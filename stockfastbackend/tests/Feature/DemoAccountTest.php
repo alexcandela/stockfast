@@ -42,7 +42,7 @@ class DemoAccountTest extends TestCase
         ];
     }
 
-    public function test_migration_makes_only_the_demo_account_pro_and_recent(): void
+    public function test_login_makes_only_the_demo_account_pro_and_recent(): void
     {
         $this->travelTo('2026-12-15 19:00:00');
         DB::table('plans')->insert([['id' => 1, 'name' => 'Free'], ['id' => 2, 'name' => 'Pro']]);
@@ -50,13 +50,30 @@ class DemoAccountTest extends TestCase
         $demo = $this->createUserWithSales('johndoe');
         $other = $this->createUserWithSales('alice');
 
-        $migration = require database_path('migrations/2026_12_15_190000_refresh_demo_account.php');
-        $migration->up();
-        $migration->up(); // running it twice changes nothing else
+        $this->login($demo);
+        $this->login($other);
 
         $this->assertSame('Pro', $demo->refresh()->plan->name);
         $this->assertSame(['2026-11-01', '2026-12-05', '2026-12-15'], $this->dates($demo));
         $this->assertSame('Free', $other->refresh()->plan->name);
         $this->assertSame(['2025-10-01', '2025-11-04', '2025-11-14'], $this->dates($other));
+
+        // Within a week the dates stay; after it they move again
+        $this->travelTo('2026-12-22 10:00:00');
+        $this->login($demo);
+        $this->assertSame(['2026-11-01', '2026-12-05', '2026-12-15'], $this->dates($demo));
+        $this->travelTo('2026-12-23 10:00:00');
+        $this->login($demo);
+        $this->assertSame(['2026-11-09', '2026-12-13', '2026-12-23'], $this->dates($demo));
+    }
+
+    private function login(User $user): void
+    {
+        $token = $this->postJson('/api/login', ['email' => $user->email, 'password' => 'Secret1!x'])
+            ->assertOk()->json('token');
+
+        // The app reads the plan from the token
+        $claims = json_decode(base64_decode(strtr(explode('.', $token)[1], '-_', '+/')), true);
+        $this->assertSame($user->username === 'johndoe' ? 'Pro' : 'Free', $claims['plan']);
     }
 }

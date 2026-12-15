@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Support\DemoAccount;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use App\Http\Requests\RegisterRequest;
@@ -45,6 +46,7 @@ class AuthController extends Controller
         }
 
         $user = Auth::user();
+        DemoAccount::refresh($user);
 
         $token = JWTAuth::claims([
             'username' => $user->username,
