@@ -24,6 +24,11 @@ class Product extends Model
         'estimated_sale_price' => 'decimal:2',
     ];
 
+    /** In production the column defaults to the text 'null': that means no size. */
+    public function getSizeAttribute(?string $value): ?string
+    {
+        return $value === 'null' ? null : $value;
+    }
 
     public function category()
     {

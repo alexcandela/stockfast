@@ -211,4 +211,17 @@ class DataTest extends TestCase
             $this->assertLessThanOrEqual(12, $queries, "$url ran $queries queries");
         }
     }
+
+    public function test_the_text_null_is_not_a_size(): void
+    {
+        $this->seedScenario();
+        DB::table('products')->where('name', 'P1')->update(['size' => 'null']);
+        DB::table('products')->where('name', 'P2')->update(['size' => 'M']);
+
+        $sizes = collect($this->getJson('/api/getsales')->assertOk()->json('data'))
+            ->pluck('product.size', 'product.name');
+
+        $this->assertNull($sizes['P1']);
+        $this->assertSame('M', $sizes['P2']);
+    }
 }
