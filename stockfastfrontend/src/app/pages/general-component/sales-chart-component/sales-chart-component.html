@@ -1,7 +1,7 @@
 <header>
   <div>
     <h2><span class="ico" style="--ico: url(/assets/icons/analytics.svg)"></span> {{ money() ? 'Beneficio por mes' : 'Unidades vendidas' }}</h2>
-    <p class="muted">{{ byDay() ? 'Total acumulado a lo largo del mes' : 'Total de cada mes' }}</p>
+    <p class="muted">{{ byDay() ? 'Total de cada día' : 'Total de cada mes' }}</p>
   </div>
   @if (data().length) {
   <div class="total">

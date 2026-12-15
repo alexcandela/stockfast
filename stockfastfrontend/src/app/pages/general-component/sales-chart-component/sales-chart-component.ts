@@ -39,20 +39,13 @@ export class SalesChartComponent {
     }
     // The line stops today: future days are unknown, not zero
     const now = today().slice(0, keyLength);
-    let total = 0;
     const keys = this.periods([...units.keys()].sort());
     const manyYears = keys[0]?.slice(0, 4) !== keys[keys.length - 1]?.slice(0, 4);
-    return keys.map((key) => {
-      const sold = units.get(key) ?? (key > now ? null : 0);
-      total += sold ?? 0;
-      return {
-        x: this.label(key, manyYears),
-        // A month adds up day after day; years compare one month with another
-        y: sold !== null && this.byDay() ? total : sold,
-        sold,
-        title: this.longLabel(key),
-      };
-    });
+    return keys.map((key) => ({
+      x: this.label(key, manyYears),
+      y: units.get(key) ?? (key > now ? null : 0),
+      title: this.longLabel(key),
+    }));
   });
 
   /** Everything in the chosen period. */
@@ -113,9 +106,8 @@ export class SalesChartComponent {
     const points = this.points();
     return {
       custom: ({ dataPointIndex }: { dataPointIndex: number }) => {
-        const { title, y, sold } = points[dataPointIndex];
-        const detail = this.byDay() ? `${title} · ${sold ? `+${sold}` : 'sin ventas'} ese día` : title;
-        return `<div class="chart-tip"><strong>${this.amount(y ?? 0)}</strong><span>${detail}</span></div>`;
+        const { title, y } = points[dataPointIndex];
+        return `<div class="chart-tip"><strong>${this.amount(y ?? 0)}</strong><span>${title}</span></div>`;
       },
     };
   });

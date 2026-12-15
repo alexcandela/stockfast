@@ -27,16 +27,17 @@ describe('SalesChartComponent', () => {
 
   const points = () => component.series()[0].data.map(({ x, y }: { x: string; y: number | null }) => ({ x, y }));
 
-  it('adds up the month day after day, including the first and last day', () => {
+  it('shows what was sold each day, including the first and last day', () => {
     fixture.componentRef.setInput('data', [
       { sale_date: '2026-12-01', quantity: 2 },
       { sale_date: '2026-12-31', quantity: 3 },
     ]);
     expect(points().length).toBe(31);
     expect(points()[0]).toEqual({ x: '1', y: 2 });
+    expect(points()[1]).toEqual({ x: '2', y: 0 });
     expect(component.total()).toBe(5);
     expect(component.totalLabel()).toBe('Total de diciembre de 2026');
-    expect(points()[30]).toEqual({ x: '31', y: 5 });
+    expect(points()[30]).toEqual({ x: '31', y: 3 });
   });
 
   it('groups by month across years', () => {
