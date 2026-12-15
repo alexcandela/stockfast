@@ -3,7 +3,14 @@
     (click)="menuOpen.set(false)">
     <span class="ico" [style.--ico]="iconUrl(item.icon)"></span>
     {{ item.label }}
+    @if (item.tag) {
+    <ng-container [ngTemplateOutlet]="tag" [ngTemplateOutletContext]="{ $implicit: item.tag }" />
+    }
   </a>
+</ng-template>
+
+<ng-template #tag let-text>
+  <span class="badge" [class.badge-pro]="text === 'PRO'">{{ text }}</span>
 </ng-template>
 
 <header class="topbar">
@@ -33,10 +40,10 @@
         @if (isPro) {
         <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" />
         } @else {
-        <a class="menu-link locked" routerLink="/stockfastpro" [attr.aria-label]="item.label + ', incluido en Pro'">
+        <a class="menu-link locked" routerLink="/stockfastpro" [attr.aria-label]="item.label + (item.tag === 'PRO' ? ', incluido en Pro' : ', próximamente en Pro')">
           <span class="ico" [style.--ico]="iconUrl(item.icon)"></span>
           {{ item.label }}
-          <span class="badge badge-pro">PRO</span>
+          <ng-container [ngTemplateOutlet]="tag" [ngTemplateOutletContext]="{ $implicit: item.tag }" />
         </a>
         }
       </li>

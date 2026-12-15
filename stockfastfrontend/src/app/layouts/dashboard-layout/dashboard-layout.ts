@@ -9,6 +9,8 @@ interface MenuItem {
   path: string;
   label: string;
   icon: string;
+  /** Pro tools: 'PRO' when it works, 'Pronto' while it is not finished. */
+  tag?: 'PRO' | 'Pronto';
 }
 
 @Component({
@@ -31,12 +33,12 @@ export class DashboardLayout {
   ];
 
   readonly proMenu: MenuItem[] = [
-    { path: '/seo', label: 'SEO', icon: 'seo' },
-    { path: '/estadisticas', label: 'Estadísticas', icon: 'analytics' },
-    { path: '/automatizacion', label: 'Automatización', icon: 'bot' },
-    { path: '/integraciones', label: 'Integraciones', icon: 'integrations' },
-    { path: '/api', label: 'Acceso API', icon: 'api' },
-    { path: '/soporte', label: 'Soporte', icon: 'support' },
+    { path: '/seo', label: 'SEO', icon: 'seo', tag: 'Pronto' },
+    { path: '/estadisticas', label: 'Estadísticas', icon: 'analytics', tag: 'PRO' },
+    { path: '/automatizacion', label: 'Automatización', icon: 'bot', tag: 'Pronto' },
+    { path: '/integraciones', label: 'Integraciones', icon: 'integrations', tag: 'Pronto' },
+    { path: '/api', label: 'Acceso API', icon: 'api', tag: 'Pronto' },
+    { path: '/soporte', label: 'Soporte', icon: 'support', tag: 'Pronto' },
   ];
 
   readonly settings: MenuItem = { path: '/ajustes', label: 'Ajustes', icon: 'settings' };
