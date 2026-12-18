@@ -5,7 +5,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { NotificationService } from '../../core/services/notification-service';
 
 import { Authservice } from '../../core/services/authservice';
@@ -23,6 +23,7 @@ export class LoginComponent implements OnInit {
     private fb: FormBuilder,
     private authService: Authservice,
     private router: Router,
+    private route: ActivatedRoute,
     private notificationService: NotificationService
   ) {
     this.loginForm = this.fb.group({
@@ -70,6 +71,11 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     if (this.authService.isLoggedIn()) {
       this.router.navigate(['/general']);
+      return;
+    }
+    // Links like /login?demo=1 (e.g. from the portfolio) open the demo directly.
+    if (this.route.snapshot.queryParamMap.has('demo')) {
+      this.demo();
     }
   }
 }
