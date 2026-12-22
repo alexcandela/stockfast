@@ -91,6 +91,8 @@ button {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    // Otherwise infinite animations (skeletons, login shapes) loop thousands of times a second.
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
