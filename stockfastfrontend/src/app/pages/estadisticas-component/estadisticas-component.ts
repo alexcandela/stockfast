@@ -9,7 +9,7 @@ import { EurPipe, PctPipe } from '../../core/pipes/format-pipes';
 import { NotificationService } from '../../core/services/notification-service';
 import { ProductService } from '../../core/services/product-service';
 import { SaleService } from '../../core/services/sale-service';
-import { bestMonth, GroupBy, groupStats, margin, roi, Stats, totalStats } from '../../core/utils/stats';
+import { bestMonth, GroupBy, groupStats, margin, mergeStats, productTree, roi, Stats, StatsNode } from '../../core/utils/stats';
 import { normalize } from '../../core/utils/table';
 import { SalesChartComponent } from '../general-component/sales-chart-component/sales-chart-component';
 
@@ -19,6 +19,11 @@ const SORTS: Record<string, (stats: Stats) => number> = {
   units: (s) => s.units,
   roi: (s) => roi(s) ?? -Infinity,
 };
+
+const sortTree = (nodes: StatsNode[], value: (stats: Stats) => number): StatsNode[] =>
+  [...nodes]
+    .sort((a, b) => value(b.stats) - value(a.stats))
+    .map((node) => ({ ...node, children: sortTree(node.children, value) }));
 
 /** Profit, revenue and costs of one product or lot, or of all of them. */
 @Component({
@@ -45,6 +50,8 @@ export class EstadisticasComponent implements OnInit {
   readonly status = signal('');
   readonly sort = signal('benefit');
   private readonly selectedKey = signal<string | null>(null);
+  /** Product groups showing their variants */
+  private readonly expanded = signal(new Set<string>());
 
   readonly years = computed(() =>
     [...new Set(this.sales().map((sale) => `${sale.sale_date}`.slice(0, 4)))].sort().reverse(),
@@ -55,9 +62,15 @@ export class EstadisticasComponent implements OnInit {
   );
   private readonly groups = computed(() => groupStats(this.periodSales(), this.stock(), this.by()));
 
-  readonly all = computed(() =>
-    totalStats(this.periodSales(), this.stock(), this.by() === 'lot' ? 'Todos los lotes' : 'Todos los productos'),
-  );
+  /** First row of the list: everything it shows, e.g. every variant of the brand searched. */
+  readonly all = computed(() => {
+    const term = this.search().trim();
+    const noun = this.by() === 'lot' ? 'lotes' : 'productos';
+    const name = term
+      ? `Resultados de «${term}»`
+      : `Todos los ${noun}${this.status() ? (this.status() === 'stock' ? ' con stock' : ' sin stock') : ''}`;
+    return mergeStats(this.rows(), name);
+  });
 
   readonly rows = computed(() => {
     const term = normalize(this.search());
@@ -68,9 +81,46 @@ export class EstadisticasComponent implements OnInit {
       .sort((a, b) => value(b) - value(a));
   });
 
+  /** Products go inside groups by the words their names share ("New Balance 560" > "Negras"). */
+  private readonly tree = computed(() => {
+    const nodes =
+      this.by() === 'lot'
+        ? this.rows().map((stats) => ({ stats, label: stats.name, children: [] }))
+        : productTree(this.rows());
+    return sortTree(nodes, SORTS[this.sort()]);
+  });
+
+  private readonly nodes = computed(() => {
+    const byKey = new Map<string, StatsNode>();
+    const add = (nodes: StatsNode[]) =>
+      nodes.forEach((node) => {
+        byKey.set(node.stats.key, node);
+        add(node.children);
+      });
+    add(this.tree());
+    return byKey;
+  });
+
+  /** The list as shown: open groups followed by their variants. A search opens them all. */
+  readonly list = computed(() => {
+    const showAll = this.search().trim() !== '';
+    const items: { node: StatsNode; depth: number; open: boolean }[] = [];
+    const walk = (nodes: StatsNode[], depth: number) =>
+      nodes.forEach((node) => {
+        const open = node.children.length > 0 && (showAll || this.expanded().has(node.stats.key));
+        items.push({ node, depth, open });
+        if (open) walk(node.children, depth + 1);
+      });
+    walk(this.tree(), 0);
+    return items;
+  });
+
   /** What the figures show: the chosen row, or everything. */
   readonly current = computed(
-    () => this.groups().find((group) => group.key === this.selectedKey()) ?? this.all(),
+    () =>
+      this.nodes().get(this.selectedKey() ?? '')?.stats ??
+      this.groups().find((group) => group.key === this.selectedKey()) ??
+      this.all(),
   );
   readonly roi = computed(() => roi(this.current()));
   readonly margin = computed(() => margin(this.current()));
@@ -101,6 +151,22 @@ export class EstadisticasComponent implements OnInit {
     this.selectedKey.set(key);
     // Tablet and phone: the list is below the figures. On desktop the document does not scroll.
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** A group opens to show its variants; clicking it again once chosen closes it. */
+  pick({ stats, children }: StatsNode) {
+    if (!children.length) return this.select(stats.key);
+    const expanded = new Set(this.expanded());
+    if (!expanded.has(stats.key)) expanded.add(stats.key);
+    else if (this.selectedKey() === stats.key) expanded.delete(stats.key);
+    this.expanded.set(expanded);
+    // No scrolling up here: the variants just opened are in the list
+    this.selectedKey.set(stats.key);
+  }
+
+  /** After a search or filter the figures show everything the list shows. */
+  showResults() {
+    this.selectedKey.set(null);
   }
 
   groupBy(by: GroupBy) {

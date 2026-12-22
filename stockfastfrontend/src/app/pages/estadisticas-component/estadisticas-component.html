@@ -53,15 +53,15 @@
   <div class="columns fill">
     <section class="card card-list picker" [attr.aria-busy]="loading()">
       <div class="toolbar">
-        <app-buscador-component [placeholder]="by() === 'lot' ? 'Buscar lote o proveedor' : 'Buscar producto'"
-          (search)="search.set($event)" />
+        <app-buscador-component [placeholder]="by() === 'lot' ? 'Buscar lote o proveedor' : 'Buscar producto, marca o color'"
+          (search)="search.set($event); showResults()" />
         <select class="control" aria-label="Ordenar por" #s (change)="sort.set(s.value)">
           <option value="benefit">Más beneficio</option>
           <option value="revenue">Más facturación</option>
           <option value="units">Más vendidos</option>
           <option value="roi">Mejor ROI</option>
         </select>
-        <select class="control" aria-label="Estado" #st (change)="status.set(st.value)">
+        <select class="control" aria-label="Estado" #st (change)="status.set(st.value); showResults()">
           <option value="">Con y sin stock</option>
           <option value="stock">Con stock</option>
           <option value="sold">Sin stock</option>
@@ -84,12 +84,19 @@
         </div>
         }
         } @else {
-        @for (row of rows(); track row.key) {
+        @for (item of list(); track item.node.stats.key) {
+        @let row = item.node.stats;
         <button type="button" class="option" [class.active]="current().key === row.key"
-          [attr.aria-pressed]="current().key === row.key" (click)="select(row.key)">
-          <span class="ico" [style.--ico]="row.categoryId ? categoryIcon(row.categoryId) : 'url(/assets/icons/stock.svg)'"></span>
+          [style.padding-left]="'calc(var(--sp-4) + ' + item.depth * 1.25 + 'rem)'"
+          [attr.aria-pressed]="current().key === row.key"
+          [attr.aria-expanded]="item.node.children.length ? item.open : null" (click)="pick(item.node)">
+          @if (by() === 'product') {
+          <span class="ico chevron" [class.open]="item.open" [class.hidden]="!item.node.children.length"
+            style="--ico: url(/assets/icons/down.svg)"></span>
+          }
+          <span class="ico" [style.--ico]="row.categoryId ? categoryIcon(row.categoryId) : item.node.children.length ? 'url(/assets/icons/layers.svg)' : 'url(/assets/icons/stock.svg)'"></span>
           <span class="name">
-            <strong class="truncate">{{ row.name }}</strong>
+            <strong class="truncate" [title]="row.name">{{ item.node.label }}</strong>
             <small class="muted truncate">{{ row.units }} vendidas · {{ row.detail }}</small>
           </span>
           <span class="amount" [class.positive]="row.benefit > 0" [class.negative]="row.benefit < 0">{{ row.benefit | eur: true }}</span>

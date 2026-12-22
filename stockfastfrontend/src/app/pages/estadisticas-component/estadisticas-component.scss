@@ -88,6 +88,21 @@
     color: var(--text-3);
   }
 
+  .chevron {
+    width: 0.75rem;
+    margin-right: calc(var(--sp-2) * -1);
+    transform: rotate(-90deg);
+    transition: transform var(--transition);
+
+    &.open {
+      transform: none;
+    }
+
+    &.hidden {
+      visibility: hidden;
+    }
+  }
+
   .name {
     flex: 1;
     display: grid;
