@@ -35,6 +35,7 @@ export class DashboardLayout {
   readonly proMenu: MenuItem[] = [
     { path: '/seo', label: 'SEO', icon: 'seo', tag: 'Pronto' },
     { path: '/estadisticas', label: 'Estadísticas', icon: 'analytics', tag: 'PRO' },
+    { path: '/calculadora', label: 'Calculadora', icon: 'money', tag: 'PRO' },
     { path: '/automatizacion', label: 'Automatización', icon: 'bot', tag: 'Pronto' },
     { path: '/integraciones', label: 'Integraciones', icon: 'integrations', tag: 'Pronto' },
     { path: '/api', label: 'Acceso API', icon: 'api', tag: 'Pronto' },

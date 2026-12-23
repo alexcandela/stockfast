@@ -1,0 +1,148 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.insight-grid {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.page-head .chip {
+  height: var(--control-h);
+}
+
+.kpi-value {
+  font-size: clamp(1.1rem, 11cqi, 2rem);
+}
+
+/* Price ranges: they share the height of the card */
+.tiers {
+  display: flex;
+  flex-direction: column;
+}
+
+.tier {
+  flex: 1 0 auto;
+  display: grid;
+  align-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &.top {
+    background: linear-gradient(90deg, var(--positive-soft), transparent);
+    box-shadow: inset 3px 0 var(--positive);
+  }
+
+  &-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+
+    strong {
+      font-size: var(--fs-lg);
+    }
+  }
+
+  &-total {
+    margin-left: auto;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &-row {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr) 80px;
+    align-items: center;
+    gap: var(--sp-3);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+
+    b {
+      text-align: right;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+/* Column charts that fill their card */
+.chart-body {
+  display: flex;
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
+
+  @include tablet {
+    height: 220px;
+  }
+}
+
+.bars {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-2);
+  min-width: 0;
+  min-height: 120px;
+
+  @include mobile {
+    gap: 3px;
+  }
+}
+
+.bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+
+  &-value {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    @include mobile {
+      font-size: 0.625rem;
+    }
+  }
+
+  &-track {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 56px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+
+  &-fill {
+    width: 100%;
+    min-height: 3px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, var(--chart), color-mix(in srgb, var(--chart) 45%, transparent));
+    transition: height 0.4s ease;
+  }
+
+  &-label {
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+  }
+
+  &.top {
+    .bar-fill {
+      background: linear-gradient(180deg, var(--positive), color-mix(in srgb, var(--positive) 35%, transparent));
+      box-shadow: var(--neon-glow);
+    }
+
+    .bar-value,
+    .bar-label {
+      color: var(--positive);
+    }
+  }
+}

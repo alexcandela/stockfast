@@ -1,0 +1,119 @@
+<ng-template #chart let-slots let-top="top">
+  <div class="bars" role="list">
+    @for (slot of slots; track slot.label) {
+    <div class="bar" role="listitem" [class.top]="top && top.label === slot.label"
+      [attr.aria-label]="slot.label + ': ' + slot.units + ' vendidas, ' + (slot.benefit | eur) + ' de beneficio'">
+      <span class="bar-value">{{ measure() === 'units' ? slot.units : short(slot.benefit) }}</span>
+      <span class="bar-track"><span class="bar-fill" [style.height.%]="height(slot, slots)"></span></span>
+      <span class="bar-label">{{ slot.label.slice(0, 3) }}</span>
+    </div>
+    }
+  </div>
+</ng-template>
+
+<div class="page">
+  <app-stats-tabs />
+  <header class="page-head">
+    <div>
+      <h1>Precios y fechas</h1>
+      <p>En qué precios te mueves mejor y cuándo vendes más</p>
+    </div>
+    <div class="chips" role="group" aria-label="Medir por">
+      <button type="button" class="chip" [class.selected]="measure() === 'units'" [attr.aria-pressed]="measure() === 'units'"
+        (click)="measure.set('units')">Unidades</button>
+      <button type="button" class="chip" [class.selected]="measure() === 'benefit'" [attr.aria-pressed]="measure() === 'benefit'"
+        (click)="measure.set('benefit')">Beneficio</button>
+    </div>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando…' : '' }}</span>
+
+  <section class="kpis" aria-label="Resumen" [attr.aria-busy]="loading()">
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/sales.svg)"></span></span>
+      <span class="kpi-label">Donde más vendes</span>
+      <span class="kpi-value">{{ topSeller()?.label ?? '—' }}</span>
+      <span class="kpi-note">{{ topSeller() ? topSeller()!.units + ' de ' + totalUnits() + ' unidades' : 'Sin ventas' }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/profit.svg)"></span></span>
+      <span class="kpi-label">Donde más ganas</span>
+      <span class="kpi-value">{{ topEarner()?.label ?? '—' }}</span>
+      <span class="kpi-note">{{ topEarner() ? (perUnit(topEarner()!) | eur) + ' por unidad' : 'Sin ventas' }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/calendar.svg)"></span></span>
+      <span class="kpi-label">Tu mejor día</span>
+      <span class="kpi-value">{{ bestDay()?.label ?? '—' }}</span>
+      <span class="kpi-note">{{ measure() === 'units' ? 'El día que más unidades vendes' : 'El día que más ganas' }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/trophy.svg)"></span></span>
+      <span class="kpi-label">Tu mejor mes</span>
+      <span class="kpi-value">{{ span() >= 365 ? (bestMonth()?.label ?? '—') : '—' }}</span>
+      <span class="kpi-note">{{ span() >= 365 ? 'Sumando todos los años' : 'Hace falta un año de ventas' }}</span>
+    </div>
+  </section>
+
+  <div class="insight-grid fill">
+    <!-- Price ranges -->
+    <section class="card insight-card" [attr.aria-busy]="loading()">
+      <header class="card-head">
+        <h2><span class="ico" style="--ico: url(/assets/icons/tag.svg)"></span> Por tramo de precio</h2>
+        <p>Tramos hechos con tus precios</p>
+      </header>
+      <div class="insight-body tiers">
+        @for (tier of tiers(); track tier.label) {
+        <div class="tier" [class.top]="topEarner()?.label === tier.label">
+          <div class="tier-head">
+            <strong>{{ tier.label }}</strong>
+            @if (topEarner()?.label === tier.label) { <span class="pill good">Más rentable</span> }
+            @if (topSeller()?.label === tier.label) { <span class="pill">Más vendido</span> }
+            <span class="tier-total" [class.positive]="tier.benefit > 0" [class.negative]="tier.benefit < 0">{{ tier.benefit | eur: true }}</span>
+          </div>
+          <div class="tier-row">
+            <span>Unidades</span>
+            <div class="meter thick"><span [style.--value]="pct(tier.units, maxTierUnits())"></span></div>
+            <b>{{ tier.units }}</b>
+          </div>
+          <div class="tier-row">
+            <span>Por unidad</span>
+            <div class="meter thick good"><span [style.--value]="pct(perUnit(tier), maxTierPerUnit())"></span></div>
+            <b>{{ perUnit(tier) | eur }}</b>
+          </div>
+        </div>
+        } @empty {
+        <p class="insight-empty">{{ loading() ? 'Cargando…' : 'Aún no hay ventas.' }}</p>
+        }
+      </div>
+      <p class="insight-tip"><span class="ico" style="--ico: url(/assets/icons/info.svg)"></span>
+        Si el tramo más rentable no es el que más vendes, prueba a comprar más productos de ese precio.</p>
+    </section>
+
+    <div class="insight-stack">
+      <section class="card insight-card grow" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/calendar.svg)"></span> Días de la semana</h2>
+          <p>{{ measure() === 'units' ? 'Unidades vendidas' : 'Beneficio' }}</p>
+        </header>
+        <div class="insight-body chart-body">
+          <ng-container [ngTemplateOutlet]="chart" [ngTemplateOutletContext]="{ $implicit: days(), top: bestDay() }" />
+        </div>
+      </section>
+
+      <section class="card insight-card grow" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/stats.svg)"></span> Meses del año</h2>
+          <p>{{ measure() === 'units' ? 'Unidades vendidas' : 'Beneficio' }}, todos los años juntos</p>
+        </header>
+        <div class="insight-body chart-body">
+          <ng-container [ngTemplateOutlet]="chart" [ngTemplateOutletContext]="{ $implicit: months(), top: span() >= 365 ? bestMonth() : null }" />
+        </div>
+        <p class="insight-tip" [class.warn]="span() < 365">
+          <span class="ico" [style.--ico]="span() < 365 ? 'url(/assets/icons/warning.svg)' : 'url(/assets/icons/info.svg)'"></span>
+          {{ span() < 365 ? 'Tienes menos de un año de ventas: los meses aún no se pueden comparar.' : 'Las fechas son las que registras: si apuntas varias ventas otro día, cambian el resultado.' }}
+        </p>
+      </section>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,212 @@
+@use '../abstracts/mixins' as *;
+
+/*
+ * Pieces shared by the statistics pages (Lotes, Productos, Precios y fechas).
+ * On desktop each page fills the window: .insight-grid takes the free height and
+ * every card in it stretches, with its own scroll when the content is longer.
+ */
+.insight-grid {
+  display: grid;
+  gap: var(--gap);
+
+  > * {
+    min-height: 0;
+  }
+
+  @include tablet {
+    display: flex;
+    flex-direction: column;
+
+    > * {
+      flex: none;
+    }
+  }
+}
+
+/* Column of cards: the one with .grow takes the free room */
+.insight-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+  overflow-y: auto;
+
+  > * {
+    flex: none;
+  }
+
+  /* Cards with .grow share the free room equally and scroll inside */
+  > .grow {
+    flex: 1 1 0;
+    min-height: 150px;
+  }
+
+  @include tablet {
+    overflow: visible;
+
+    > .grow {
+      flex: none;
+    }
+  }
+}
+
+/* Card whose body scrolls */
+.insight-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  > * {
+    flex: none;
+  }
+
+  > .insight-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+
+    @include tablet {
+      overflow: visible;
+    }
+  }
+
+  .card-head p {
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+  }
+}
+
+/* Row of a list: name on the left, figures on the right */
+.insight-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .name {
+    display: grid;
+    min-width: 0;
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      font-size: var(--fs-xs);
+      color: var(--text-3);
+    }
+  }
+
+  .figure {
+    display: grid;
+    justify-items: end;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    small {
+      font-size: var(--fs-xs);
+      font-weight: 400;
+      color: var(--text-3);
+    }
+  }
+
+  > .meter {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Horizontal bar; --value from 0 to 100 */
+.meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+
+  > span {
+    display: block;
+    width: calc(var(--value, 0) * 1%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--chart);
+    transition: width 0.4s ease;
+  }
+
+  &.good > span {
+    background: var(--positive);
+    box-shadow: var(--neon-glow);
+  }
+
+  &.thick {
+    height: 12px;
+  }
+}
+
+/* Tip at the foot of a card */
+.insight-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5);
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+
+  .ico {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--accent-text);
+  }
+
+  &.warn .ico {
+    color: var(--warning);
+  }
+}
+
+.insight-empty {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  min-height: 120px;
+  padding: var(--sp-6);
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* Small pill with a state */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+
+  &.good {
+    background: var(--positive-soft);
+    color: var(--positive);
+  }
+
+  &.bad {
+    background: var(--negative-soft);
+    color: var(--negative);
+  }
+
+  &.warn {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+}

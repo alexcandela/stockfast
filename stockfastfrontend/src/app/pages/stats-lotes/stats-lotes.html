@@ -1,0 +1,156 @@
+<div class="page">
+  <app-stats-tabs />
+  <header class="page-head">
+    <div>
+      <h1>Lotes</h1>
+      <p>Qué lotes ya se han pagado solos y a quién te conviene volver a comprar</p>
+    </div>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando…' : '' }}</span>
+
+  <section class="kpis" aria-label="Resumen de lotes" [attr.aria-busy]="loading()">
+    <div class="kpi">
+      <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span></span>
+      <span class="kpi-label">Lotes pagados</span>
+      <span class="kpi-value">{{ summary().paid }} <small class="of">de {{ summary().lots }}</small></span>
+      <span class="kpi-note">Ya han recuperado lo que costaron</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/money.svg)"></span></span>
+      <span class="kpi-label">Por recuperar</span>
+      <span class="kpi-value">{{ summary().toRecover | eur }}</span>
+      <span class="kpi-note">Dinero aún atrapado en {{ summary().unpaid }} {{ summary().unpaid === 1 ? 'lote' : 'lotes' }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/profit.svg)"></span></span>
+      <span class="kpi-label">Ganancia pura</span>
+      <span class="kpi-value positive">{{ summary().freeProfit | eur: true }}</span>
+      <span class="kpi-note">{{ summary().freeUnits }} uds. de lotes ya pagados, a su precio estimado</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/truck.svg)"></span></span>
+      <span class="kpi-label">Envío por unidad</span>
+      <span class="kpi-value">{{ summary().shippingPerUnit | eur }}</span>
+      <span class="kpi-note">De media en tus compras</span>
+    </div>
+  </section>
+
+  <div class="insight-grid fill">
+    <!-- Every lot with how much of its cost is back -->
+    <section class="card insight-card lots" [attr.aria-busy]="loading()">
+      <header class="card-head">
+        <h2><span class="ico" style="--ico: url(/assets/icons/layers.svg)"></span> Tus lotes</h2>
+        <select class="control" aria-label="Ordenar lotes" (change)="setSort($event)">
+          <option value="pending">Más dinero por recuperar</option>
+          <option value="recovered">Más recuperados</option>
+          <option value="recent">Más recientes</option>
+        </select>
+      </header>
+      <div class="chips filter" role="group" aria-label="Mostrar">
+        @for (option of [['all', 'Todos'], ['unpaid', 'Sin pagar'], ['paid', 'Pagados']]; track option[0]) {
+        <button type="button" class="chip" [class.selected]="filter() === option[0]" [attr.aria-pressed]="filter() === option[0]"
+          (click)="filter.set($any(option[0]))">{{ option[1] }}</button>
+        }
+      </div>
+      <div class="insight-body">
+        @for (lot of list(); track lot.id) {
+        @let paid = lot.recovered >= 1;
+        <div class="insight-row lot">
+          <span class="name">
+            <strong>Lote #{{ lot.id }} · {{ lot.supplier }}</strong>
+            <small>{{ lot.date | date: 'dd/MM/yyyy' }} · vendidas {{ lot.sold }} de {{ lot.bought }}</small>
+          </span>
+          <span class="figure">
+            @if (paid) {
+            <span class="pill good">Pagado</span>
+            <small>{{ lot.left ? (lot.leftValue | eur: true) + ' por ganar' : 'vendido entero' }}</small>
+            } @else {
+            <span>Faltan {{ lot.toRecover | eur }}</span>
+            <small>{{ lot.revenue | eur }} de {{ lot.cost | eur }}</small>
+            }
+          </span>
+          <div class="meter" [class.good]="paid" [style.--value]="pct(lot.revenue, lot.cost)"
+            role="img" [attr.aria-label]="'Recuperado ' + (lot.revenue | eur) + ' de ' + (lot.cost | eur)"><span></span></div>
+        </div>
+        } @empty {
+        <p class="insight-empty">{{ loading() ? 'Cargando lotes…' : 'No hay lotes que mostrar.' }}</p>
+        }
+      </div>
+      <p class="insight-tip"><span class="ico" style="--ico: url(/assets/icons/info.svg)"></span>
+        Un lote está pagado cuando sus ventas cubren lo que costó, con el envío. Lo que te queda de él ya es ganancia: puedes rebajarlo sin perder dinero.</p>
+    </section>
+
+    <div class="insight-stack">
+      <!-- Suppliers -->
+      <section class="card insight-card grow" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/trophy.svg)"></span> Proveedores</h2>
+          <p>Por beneficio</p>
+        </header>
+        <div class="insight-body">
+          @for (s of suppliers(); track s.name; let i = $index) {
+          <div class="insight-row">
+            <span class="name">
+              <strong><span class="rank" [class.first]="i === 0" aria-hidden="true">{{ i + 1 }}</span>{{ s.name }}</strong>
+              <small>{{ s.lots }} {{ s.lots === 1 ? 'lote' : 'lotes' }} · {{ s.paid }} pagados · vendidas {{ s.sold }} de {{ s.bought }}</small>
+            </span>
+            <span class="figure">
+              <span [class.positive]="s.benefit > 0" [class.negative]="s.benefit < 0">{{ s.benefit | eur: true }}</span>
+              <small>{{ perUnit(s.benefit, s.sold) | eur }} por unidad</small>
+            </span>
+          </div>
+          } @empty {
+          <p class="insight-empty">Sin datos todavía.</p>
+          }
+        </div>
+      </section>
+
+      <!-- Shipping by agency -->
+        <section class="card insight-card grow" [attr.aria-busy]="loading()">
+          <header class="card-head">
+            <h2><span class="ico" style="--ico: url(/assets/icons/truck.svg)"></span> Envío por agencia</h2>
+          </header>
+          <div class="insight-body">
+            @for (a of agencies(); track a.name; let first = $first) {
+            <div class="insight-row">
+              <span class="name">
+                <strong>{{ a.name }}</strong>
+                <small>{{ a.lots }} {{ a.lots === 1 ? 'lote' : 'lotes' }} · {{ a.shipping | eur }} en total</small>
+              </span>
+              <span class="figure">
+                <span [class.positive]="first && agencies().length > 1">{{ perUnit(a.shipping, a.bought) | eur }}</span>
+                <small>por unidad</small>
+              </span>
+            </div>
+            }
+          </div>
+        </section>
+
+        <!-- Lot size -->
+        <section class="card insight-card" [attr.aria-busy]="loading()">
+          <header class="card-head">
+            <h2><span class="ico" style="--ico: url(/assets/icons/stock.svg)"></span> Tamaño del lote</h2>
+          </header>
+          <div class="insight-body">
+            @for (s of sizes(); track s.label) {
+            <div class="insight-row">
+              <span class="name">
+                <strong>{{ s.label }}</strong>
+                <small>{{ s.lots }} {{ s.lots === 1 ? 'lote' : 'lotes' }} · vendes {{ s.sold }} de {{ s.bought }}</small>
+              </span>
+              <span class="figure">
+                <span [class.positive]="(perUnit(s.benefit, s.sold) ?? 0) > 0">{{ perUnit(s.benefit, s.sold) | eur }}</span>
+                <small>por unidad</small>
+              </span>
+              <div class="meter" [style.--value]="pct(s.sold, s.bought)"><span></span></div>
+            </div>
+            }
+          </div>
+          @if (summary().lots < 4) {
+          <p class="insight-tip warn"><span class="ico" style="--ico: url(/assets/icons/warning.svg)"></span> Con pocos lotes la comparación aún no es fiable.</p>
+          }
+        </section>
+    </div>
+  </div>
+</div>

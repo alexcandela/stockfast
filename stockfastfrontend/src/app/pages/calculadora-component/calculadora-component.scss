@@ -1,0 +1,539 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+/*
+ * Data in a narrow column on the left; what you would earn is the main block.
+ * On desktop every block is as tall as the page: the free room goes to the
+ * product list and to the big figure, so there are no empty gaps.
+ */
+.columns {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(340px, 420px) minmax(0, 1fr);
+  gap: var(--gap);
+
+  > * {
+    min-height: 0;
+  }
+
+  @include tablet {
+    display: flex;
+    flex-direction: column;
+
+    > * {
+      flex: none;
+    }
+
+    /* On tablet and phone the result goes first, right under the title */
+    .result {
+      order: -1;
+    }
+  }
+}
+
+.step {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  box-shadow: var(--accent-glow);
+}
+
+/* Left column */
+.inputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+  /* Only when the advanced options leave the list less than its minimum */
+  overflow-y: auto;
+
+  > * {
+    flex: none;
+  }
+
+  /* The product list takes the free height and scrolls inside */
+  > .buy {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+    overflow: hidden;
+
+    > * {
+      flex: none;
+    }
+
+    > .list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+  }
+
+  @include tablet {
+    overflow: visible;
+
+    > .buy {
+      overflow: visible;
+
+      > .list {
+        overflow: visible;
+      }
+    }
+  }
+}
+
+.item {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+
+  &:focus-within {
+    background: var(--surface-2);
+  }
+
+  &-top {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--sp-3);
+
+    .field {
+      flex: 1;
+      min-width: 0;
+
+      input {
+        min-width: 0;
+        width: 100%;
+      }
+    }
+
+    .btn-icon {
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  &-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+
+    .ico {
+      width: 1.15rem;
+      height: 1.15rem;
+    }
+  }
+
+  &-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-3);
+  }
+}
+
+.hint {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+
+  strong {
+    color: var(--text);
+  }
+}
+
+.warn {
+  color: var(--warning);
+}
+
+.card-foot {
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+
+.advanced {
+  margin-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+
+  summary {
+    padding-top: var(--sp-4);
+    cursor: pointer;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+
+  .form-grid {
+    padding-top: var(--sp-4);
+  }
+}
+
+/* Main block */
+.result {
+  container: result / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gap);
+  overflow-y: auto;
+
+  > * {
+    flex: none;
+  }
+
+  /* The big figure takes all the free height (it has to beat "> *" above) */
+  > .hero {
+    flex: 1 0 auto;
+  }
+
+  @include tablet {
+    overflow: visible;
+  }
+}
+
+.hero {
+  /* Takes all the free height of the block */
+  flex: 1 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 240px;
+  padding: var(--sp-8) var(--sp-6);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--positive) 30%, transparent);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--positive) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--positive-soft), var(--surface));
+  text-align: center;
+
+  &-ico {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: var(--sp-2);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--positive) 16%, transparent);
+    color: var(--positive);
+
+    .ico {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
+  &-label {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+  }
+
+  &-value {
+    font-size: clamp(2.75rem, 6vw, 4.75rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--positive);
+    font-variant-numeric: tabular-nums;
+    text-shadow: var(--neon-glow);
+  }
+
+  &-note {
+    color: var(--text-2);
+  }
+
+  &-target {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-2);
+    padding: var(--sp-2) var(--sp-4);
+    border: 1px solid color-mix(in srgb, var(--positive) 45%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--positive) 10%, transparent);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+
+    .ico {
+      width: 1rem;
+      height: 1rem;
+      color: var(--positive);
+    }
+
+    strong {
+      color: var(--positive);
+      font-size: var(--fs-md);
+    }
+  }
+
+  &-warn {
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--radius-sm);
+    background: var(--warning-soft);
+    color: var(--warning);
+    font-size: var(--fs-sm);
+  }
+
+  &.loss {
+    border-color: color-mix(in srgb, var(--negative) 30%, transparent);
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--negative) 20%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--negative-soft), var(--surface));
+
+    .hero-ico {
+      background: color-mix(in srgb, var(--negative) 16%, transparent);
+      color: var(--negative);
+    }
+
+    .hero-value {
+      color: var(--negative);
+      text-shadow: none;
+    }
+
+    .balance .gap {
+      background: var(--negative);
+    }
+  }
+
+  &.waiting {
+    border-color: var(--border);
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 0%, var(--accent-soft), transparent 70%),
+      var(--surface-2);
+
+    .hero-ico {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .hero-value {
+      color: var(--text-3);
+      text-shadow: none;
+    }
+  }
+  /* Laptops with little height: everything fits without scrolling */
+  @media (max-height: 860px) {
+    min-height: 0;
+    padding: var(--sp-5) var(--sp-5);
+
+    .hero-ico {
+      display: none;
+    }
+
+    .balance {
+      margin-top: var(--sp-3);
+    }
+
+    .hero-value {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+    }
+  }
+}
+
+/* Paid against got back */
+.balance {
+  width: min(100%, 520px);
+  margin-top: var(--sp-5);
+
+  &-bar {
+    display: flex;
+    height: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--surface-2);
+
+    span {
+      transition: width 0.3s ease;
+    }
+  }
+
+  &-legend {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    margin-top: var(--sp-2);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+  }
+
+  .paid {
+    background: var(--chart);
+  }
+
+  .gap {
+    background: var(--positive);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+}
+
+.hero.loss .dot.gap {
+  background: var(--negative);
+}
+
+.howto {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  text-align: left;
+  color: var(--text-2);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+
+  li.done {
+    color: var(--text-3);
+    text-decoration: line-through;
+  }
+}
+
+/* The other figures: four tiles, in one row or in two of two, never an orphan */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+@container result (max-width: 860px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container result (max-width: 420px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: var(--sp-4) var(--sp-5);
+  padding-right: calc(var(--sp-5) + 36px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  transition: border-color var(--transition), transform var(--transition);
+
+  &:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  &-ico {
+    position: absolute;
+    top: var(--sp-3);
+    right: var(--sp-3);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+
+    .ico {
+      width: 1.05rem;
+      height: 1.05rem;
+    }
+  }
+
+  &-label {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+
+  &-value {
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &-note {
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+  }
+}
+
+.result-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+
+  p {
+    color: var(--text-2);
+  }
+
+  .btn {
+    box-shadow: var(--accent-glow);
+  }
+}
+
+/* Laptops: smaller tiles and gaps, so the result fits without scrolling */
+@media (max-height: 860px) and (min-width: 1024px) {
+  .result {
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+  }
+
+  .tile {
+    padding: var(--sp-3) var(--sp-4);
+    padding-right: calc(var(--sp-4) + 36px);
+  }
+
+  .result-foot {
+    padding: var(--sp-3) var(--sp-4);
+  }
+}
+
+/* Very short windows: the notes under the tiles go */
+@media (max-height: 760px) and (min-width: 1024px) {
+  .tile-note {
+    display: none;
+  }
+
+  .hero {
+    padding-block: var(--sp-4);
+  }
+}

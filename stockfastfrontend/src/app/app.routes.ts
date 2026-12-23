@@ -74,12 +74,25 @@ export const routes: Routes = [
           import('./pages/ventas-component/ventas-component').then((m) => m.VentasComponent),
       },
       ...pendingTools,
+      ...Object.entries({
+        lotes: () => import('./pages/stats-lotes/stats-lotes').then((m) => m.StatsLotes),
+        productos: () => import('./pages/stats-productos/stats-productos').then((m) => m.StatsProductos),
+        precios: () => import('./pages/stats-precios/stats-precios').then((m) => m.StatsPrecios),
+      }).map(([path, loadComponent]) => ({ path: `estadisticas/${path}`, canActivate: [proGuard], loadComponent })),
       {
         path: 'estadisticas',
         canActivate: [proGuard],
         loadComponent: () =>
           import('./pages/estadisticas-component/estadisticas-component').then(
             (m) => m.EstadisticasComponent
+          ),
+      },
+      {
+        path: 'calculadora',
+        canActivate: [proGuard],
+        loadComponent: () =>
+          import('./pages/calculadora-component/calculadora-component').then(
+            (m) => m.CalculadoraComponent
           ),
       },
       {

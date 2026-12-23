@@ -1,0 +1,224 @@
+<datalist id="calc-names">
+  @for (name of names(); track name) {
+  <option [value]="name"></option>
+  }
+</datalist>
+
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Calculadora de compra</h1>
+      <p>Antes de comprar: pon por cuánto lo compras y por cuánto lo venderías</p>
+    </div>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando tu historial…' : '' }}</span>
+
+  <div class="columns fill">
+    <!-- Data on the left, narrow: what you buy and what you pay -->
+    <div class="inputs">
+      <section class="card buy" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2><span class="step">1</span> ¿Qué compras?</h2>
+          <span class="badge">{{ rows().length }}</span>
+        </header>
+        <div class="list">
+        @for (row of resolved(); track $index) {
+        <div class="item">
+          <div class="item-top">
+            <span class="item-ico"><span class="ico" [style.--ico]="row.category ? categoryIcon(row.category) : 'url(/assets/icons/product.svg)'"></span></span>
+            <label class="field name">
+              <span class="label">Producto</span>
+              <input type="text" list="calc-names" maxlength="100" placeholder="P. ej. New Balance 560 Negras"
+                [value]="row.name" (input)="setName($index, $event)">
+            </label>
+            <button type="button" class="btn-icon" [attr.aria-label]="'Quitar ' + (row.name || 'producto')" (click)="remove($index)">
+              <span class="ico" style="--ico: url(/assets/icons/delete.svg)"></span>
+            </button>
+          </div>
+          <div class="item-fields">
+            <label class="field">
+              <span class="label">Unidades</span>
+              <input type="number" min="1" inputmode="numeric" [value]="row.quantity"
+                (input)="setRowNum($index, 'quantity', $event)">
+            </label>
+            <label class="field">
+              <span class="label">Lo vendes a (€/ud.)</span>
+              <input type="number" step="0.01" min="0" inputmode="decimal" [value]="row.sale"
+                [placeholder]="row.history.avg !== null ? (row.history.avg | eur) : '0,00'"
+                (input)="setRowNum($index, 'sale', $event)">
+            </label>
+          </div>
+
+          @if (row.name.trim()) {
+          <p class="hint">
+            @if (row.history.avg !== null) {
+            {{ row.history.source === 'name' ? 'Lo sueles vender a' : 'Tus «' + row.history.match + '» se venden a' }}
+            <strong>{{ row.history.avg | eur }}</strong>
+            @if (row.history.low !== row.history.high) { (entre {{ row.history.low | eur }} y {{ row.history.high | eur }}) }
+            @if (row.sale === null) { · se usa este precio }
+            @else if (row.history.high !== null && row.sale > row.history.high) { · <span class="warn">nunca lo has vendido tan caro</span> }
+            } @else if (row.sale === null) {
+            <span class="warn">No lo has vendido nunca: pon a cuánto lo venderías</span>
+            } @else {
+            No lo has vendido nunca: se usa tu precio
+            }
+          </p>
+          @if (!row.history.categoryId) {
+          <label class="field">
+            <span class="label">Categoría <span class="muted">(para crear el lote)</span></span>
+            <select (change)="setRowNum($index, 'categoryId', $event)">
+              <option value="" [selected]="!row.category">—</option>
+              @for (category of categories; track category.id) {
+              <option [value]="category.id" [selected]="row.category === category.id">{{ category.name }}</option>
+              }
+            </select>
+          </label>
+          }
+          }
+        </div>
+        }
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-block" (click)="addRow()">
+            <span class="ico" style="--ico: url(/assets/icons/plus.svg)"></span> Añadir otro producto
+          </button>
+        </div>
+      </section>
+
+      <section class="card pay">
+        <header class="card-head"><h2><span class="step">2</span> ¿Cuánto pagas?</h2></header>
+        <div class="card-body">
+          <div class="form-grid">
+            <label class="field">
+              <span class="label">Lo compras por (€)</span>
+              <input type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" [value]="price()"
+                (input)="setNum(price, $event)">
+              <span class="field-hint">Todo junto, sin el envío</span>
+            </label>
+            <label class="field">
+              <span class="label">Envío (€)</span>
+              <input type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" [value]="shipping()"
+                (input)="setNum(shipping, $event)">
+            </label>
+          </div>
+
+          <details class="advanced">
+            <summary>Opciones avanzadas</summary>
+            <div class="form-grid">
+              <label class="field">
+                <span class="label">Comisión por venta (€)</span>
+                <input type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" [value]="fee()"
+                  (input)="setNum(fee, $event)">
+                <span class="field-hint">Lo que se queda la plataforma</span>
+              </label>
+              <label class="field">
+                <span class="label">Embalaje por unidad (€)</span>
+                <input type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" [value]="packaging()"
+                  (input)="setNum(packaging, $event)">
+              </label>
+              <label class="field">
+                <span class="label">Quiero ganar al menos (€)</span>
+                <input type="number" step="1" min="0" inputmode="decimal" placeholder="0" [value]="wanted()"
+                  (input)="setNum(wanted, $event)">
+                <span class="field-hint">Te dice cuánto pagar como mucho</span>
+              </label>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <!-- The main block: what you would earn -->
+    <section class="card result" aria-live="polite">
+      @if (result(); as r) {
+      <div class="hero" [class.loss]="r.profit < 0">
+        <span class="hero-ico"><span class="ico" [style.--ico]="r.profit < 0 ? 'url(/assets/icons/warning.svg)' : 'url(/assets/icons/profit.svg)'"></span></span>
+        <span class="hero-label">{{ r.profit < 0 ? 'Perderías' : 'Ganarías' }}</span>
+        <strong class="hero-value">{{ r.profit | eur: true }}</strong>
+        <span class="hero-note">{{ r.profitPerUnit | eur: true }} por unidad · {{ r.units }} {{ r.units === 1 ? 'unidad' : 'unidades' }}</span>
+        @if (r.maxPrice !== null) {
+        <span class="hero-target"><span class="ico" style="--ico: url(/assets/icons/trophy.svg)"></span>
+          Para ganar {{ wanted() | eur }}, paga como mucho <strong>{{ r.maxPrice | eur }}</strong></span>
+        }
+        @if (missing()) {
+        <span class="hero-warn">{{ missing() }} {{ missing() === 1 ? 'producto no cuenta' : 'productos no cuentan' }}: falta a cuánto lo vendes</span>
+        }
+
+        @if (bar(); as b) {
+        <div class="balance">
+          <div class="balance-bar" role="img"
+            [attr.aria-label]="'Pagas ' + (r.invested | eur) + ' y recibes ' + (r.income | eur)">
+            <span class="paid" [style.width.%]="b.paid"></span>
+            <span class="gap" [style.width.%]="b.gap"></span>
+          </div>
+          <div class="balance-legend">
+            <span><i class="dot paid"></i>{{ r.profit < 0 ? 'Recibes' : 'Pagas, con envío,' }} {{ (r.profit < 0 ? r.income : r.invested) | eur }}</span>
+            <span><i class="dot gap"></i>{{ r.profit < 0 ? 'Pierdes' : 'Ganas' }} {{ (r.profit < 0 ? -r.profit : r.profit) | eur }}</span>
+          </div>
+        </div>
+        }
+      </div>
+
+      <div class="tiles">
+        @if (r.profit < 0) {
+        <div class="tile">
+          <span class="tile-ico"><span class="ico" style="--ico: url(/assets/icons/money.svg)"></span></span>
+          <span class="tile-label">Pagas, con envío</span>
+          <span class="tile-value">{{ r.invested | eur }}</span>
+          <span class="tile-note">compra y envío</span>
+        </div>
+        } @else {
+        <div class="tile">
+          <span class="tile-ico"><span class="ico" style="--ico: url(/assets/icons/ingresos.svg)"></span></span>
+          <span class="tile-label">Recibes al venderlo todo</span>
+          <span class="tile-value">{{ r.income | eur }}</span>
+          <span class="tile-note">{{ fee() || packaging() ? 'ya sin comisión ni embalaje' : 'lo que pagan tus compradores' }}</span>
+        </div>
+        }
+        <div class="tile">
+          <span class="tile-ico"><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span></span>
+          <span class="tile-label">Recuperas tu dinero</span>
+          <span class="tile-value" [class.negative]="r.unitsToRecover === null">{{ r.unitsToRecover === null ? 'Nunca' : r.units === 1 ? 'Al venderlo' : 'Con ' + r.unitsToRecover + ' de ' + r.units }}</span>
+          <span class="tile-note">{{ r.unitsToRecover === null ? 'ni vendiéndolo todo' : r.units === 1 ? 'con la primera venta' : 'unidades vendidas' }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile-ico"><span class="ico" style="--ico: url(/assets/icons/tag.svg)"></span></span>
+          <span class="tile-label">Para no perder, véndelo a</span>
+          <span class="tile-value">{{ r.minSale | eur }}</span>
+          <span class="tile-note">{{ r.units > 1 ? 'por unidad, de media' : 'como mínimo' }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile-ico"><span class="ico" style="--ico: url(/assets/icons/stats.svg)"></span></span>
+          <span class="tile-label">A tu precio más bajo</span>
+          @if (r.worstProfit !== null) {
+          <span class="tile-value" [class.positive]="r.worstProfit > 0" [class.negative]="r.worstProfit < 0">{{ r.worstProfit | eur: true }}</span>
+          <span class="tile-note">lo peor que te ha ido</span>
+          } @else {
+          <span class="tile-value muted">—</span>
+          <span class="tile-note">aún no lo has vendido</span>
+          }
+        </div>
+      </div>
+
+      <footer class="result-foot">
+        <p>Si te convence, crea el lote con estos productos y precios.</p>
+        <button type="button" class="btn btn-primary" (click)="createLot()">
+          <span class="ico" style="--ico: url(/assets/icons/add.svg)"></span> Lo compro: crear el lote
+        </button>
+      </footer>
+      } @else {
+      <div class="hero waiting">
+        <span class="hero-ico"><span class="ico" style="--ico: url(/assets/icons/money.svg)"></span></span>
+        <span class="hero-label">Ganarías</span>
+        <strong class="hero-value">— €</strong>
+        <ol class="howto">
+          <li [class.done]="items().length"><span class="step">1</span> Escribe qué compras y a cuánto lo venderías</li>
+          <li><span class="step">2</span> Pon por cuánto lo compras y el envío</li>
+          <li><span class="step">3</span> Aquí verás lo que ganas</li>
+        </ol>
+      </div>
+      }
+    </section>
+  </div>
+</div>

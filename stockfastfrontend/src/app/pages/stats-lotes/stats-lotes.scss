@@ -1,0 +1,51 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.insight-grid {
+  grid-template: minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.lots .card-head .control {
+  width: auto;
+  height: 34px;
+  font-size: var(--fs-sm);
+}
+
+.filter {
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.lot {
+  row-gap: var(--sp-2);
+}
+
+.kpi-value .of {
+  font-size: 0.5em;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.rank {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-right: var(--sp-2);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+
+  &.first {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--accent-glow);
+  }
+}
+
+/* Phones: long supplier names wrap instead of being cut */
+@include mobile {
+  :host ::ng-deep .insight-row .name strong {
+    white-space: normal;
+  }
+}

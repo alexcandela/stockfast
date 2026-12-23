@@ -1,0 +1,149 @@
+<div class="page">
+  <app-stats-tabs />
+  <header class="page-head">
+    <div>
+      <h1>Productos</h1>
+      <p>Qué productos te hacen ganar de verdad y cuáles solo te dan trabajo</p>
+    </div>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando…' : '' }}</span>
+
+  <section class="kpis" aria-label="Resumen de productos" [attr.aria-busy]="loading()">
+    <div class="kpi">
+      <span class="kpi-ico up"><span class="ico" style="--ico: url(/assets/icons/trophy.svg)"></span></span>
+      <span class="kpi-label">Estrellas</span>
+      <span class="kpi-value positive">{{ count().star }}</span>
+      <span class="kpi-note">Dejan mucho y se venden mucho</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/warning.svg)"></span></span>
+      <span class="kpi-label">Trampas</span>
+      <span class="kpi-value">{{ count().trap }}</span>
+      <span class="kpi-note">Se venden, pero dejan poco</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/percent.svg)"></span></span>
+      <span class="kpi-label">Tus 3 mejores productos</span>
+      <span class="kpi-value">{{ ((dependence()?.top3 ?? 0) * 100).toFixed(0) }} %</span>
+      <span class="kpi-note">De todo tu beneficio</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-ico"><span class="ico" style="--ico: url(/assets/icons/user.svg)"></span></span>
+      <span class="kpi-label">Beneficio de tu mejor proveedor</span>
+      <span class="kpi-value">{{ dependence()?.supplier ? ((dependence()!.supplierShare * 100).toFixed(0) + ' %') : '—' }}</span>
+      <span class="kpi-note"><span class="truncate" [title]="dependence()?.supplier ?? ''">{{ dependence()?.supplier ?? 'Hacen falta dos proveedores o más' }}</span></span>
+    </div>
+  </section>
+
+  <div class="insight-grid fill">
+    <!-- The map -->
+    <section class="card insight-card map-card" [attr.aria-busy]="loading()">
+      <header class="card-head">
+        <h2><span class="ico" style="--ico: url(/assets/icons/stats.svg)"></span> Mapa de productos</h2>
+        <div class="legend" role="group" aria-label="Resaltar grupo">
+          @for (q of order; track q) {
+          <button type="button" class="legend-item" [class]="q" [class.active]="focus() === q" [attr.aria-pressed]="focus() === q"
+            (click)="toggleFocus(q)"><i></i>{{ quadrants[q].label }} <small>{{ count()[q] }}</small></button>
+          }
+        </div>
+      </header>
+
+      <div class="map" [class.focused]="focus()">
+        @if (map().points.length) {
+        <div class="quad-bg" [style.--x.%]="lines().x" [style.--y.%]="lines().y">
+          <span class="q gem">Joyas</span>
+          <span class="q star">Estrellas</span>
+          <span class="q dud">Para olvidar</span>
+          <span class="q trap">Trampas</span>
+        </div>
+        @if (lines().showZero) {
+        <div class="zero" [style.top.%]="lines().zero"><span>0 €</span></div>
+        }
+        @for (dot of dots(); track dot.point.key) {
+        <button type="button" class="dot" [class]="dot.point.quadrant" [class.selected]="selectedKey() === dot.point.key"
+          [class.dim]="focus() && focus() !== dot.point.quadrant"
+          [style.left.%]="dot.left" [style.top.%]="dot.top" [style.width.px]="dot.size" [style.height.px]="dot.size"
+          [attr.aria-label]="dot.point.name + ': ' + dot.point.units + ' vendidas, ' + (dot.point.perUnit | eur) + ' por unidad'"
+          [title]="dot.point.name" (click)="select(dot.point)"></button>
+        }
+        <span class="axis x">Unidades vendidas →</span>
+        <span class="axis y">Beneficio por unidad →</span>
+        } @else {
+        <p class="insight-empty">{{ loading() ? 'Cargando el mapa…' : 'Aún no hay ventas para dibujar el mapa.' }}</p>
+        }
+      </div>
+
+      @if (selected(); as p) {
+      <div class="detail">
+        <span class="detail-ico" [class]="p.quadrant"><span class="ico" [style.--ico]="p.categoryId ? categoryIcon(p.categoryId) : 'url(/assets/icons/layers.svg)'"></span></span>
+        <span class="name">
+          <strong>{{ p.name }}</strong>
+          <small>{{ quadrants[p.quadrant].label }} · {{ quadrants[p.quadrant].tip }}</small>
+        </span>
+        <dl>
+          <div><dt>Vendidas</dt><dd>{{ p.units }}</dd></div>
+          <div><dt>Por unidad</dt><dd [class.positive]="p.perUnit > 0" [class.negative]="p.perUnit < 0">{{ p.perUnit | eur }}</dd></div>
+          <div><dt>Beneficio</dt><dd [class.positive]="p.benefit > 0" [class.negative]="p.benefit < 0">{{ p.benefit | eur: true }}</dd></div>
+          <div><dt>En stock</dt><dd>{{ p.stockUnits }}</dd></div>
+        </dl>
+      </div>
+      } @else {
+      <p class="insight-tip"><span class="ico" style="--ico: url(/assets/icons/info.svg)"></span>
+        Cada punto es un modelo, con todos sus colores; cuanto más grande, más beneficio total. Las líneas son tu media, así que el mapa compara tus productos entre sí.
+        @if (map().hidden) { No salen {{ map().hidden }} con menos de {{ map().minUnits }} ventas. } Pulsa un punto para ver su detalle.</p>
+      }
+    </section>
+
+    <div class="insight-stack">
+      <!-- Good products out of stock -->
+      <section class="card insight-card grow" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/plus.svg)"></span> Vuelve a comprar</h2>
+          <p>Buenos y sin stock</p>
+        </header>
+        <div class="insight-body">
+          @for (p of restock(); track p.key) {
+          <button type="button" class="insight-row pick" [class.active]="selectedKey() === p.key" (click)="select(p)">
+            <span class="name">
+              <strong>{{ p.name }}</strong>
+              <small><span class="pill" [class.good]="p.quadrant === 'star'">{{ quadrants[p.quadrant].label }}</span> {{ p.units }} vendidas</small>
+            </span>
+            <span class="figure">
+              <span class="positive">{{ p.perUnit | eur }}</span>
+              <small>por unidad</small>
+            </span>
+          </button>
+          } @empty {
+          <p class="insight-empty">{{ loading() ? '' : 'Tienes stock de todos tus buenos productos.' }}</p>
+          }
+        </div>
+      </section>
+
+      <!-- Traps -->
+      <section class="card insight-card grow" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/warning.svg)"></span> Trampas</h2>
+          <p>Mucho trabajo, poco dinero</p>
+        </header>
+        <div class="insight-body">
+          @for (p of traps(); track p.key) {
+          <button type="button" class="insight-row pick" [class.active]="selectedKey() === p.key" (click)="select(p)">
+            <span class="name">
+              <strong>{{ p.name }}</strong>
+              <small>{{ p.units }} vendidas · {{ p.stockUnits }} en stock</small>
+            </span>
+            <span class="figure">
+              <span [class.negative]="p.perUnit < 0">{{ p.perUnit | eur }}</span>
+              <small>por unidad</small>
+            </span>
+          </button>
+          } @empty {
+          <p class="insight-empty">{{ loading() ? '' : 'Ningún producto es una trampa.' }}</p>
+          }
+        </div>
+        <p class="insight-tip"><span class="ico" style="--ico: url(/assets/icons/info.svg)"></span> Súbeles el precio o cómpralos más baratos: te quitan tiempo y dejan poco.</p>
+      </section>
+    </div>
+  </div>
+</div>

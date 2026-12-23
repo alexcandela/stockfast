@@ -1,14 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { forkJoin } from 'rxjs';
 import { BuscadorComponent } from '../../components/buscador-component/buscador-component';
+import { StatsTabsComponent } from '../../components/stats-tabs/stats-tabs';
 import { categoryIcon } from '../../core/constants/categories';
 import { Product } from '../../core/interfaces/product';
 import { Venta } from '../../core/interfaces/venta';
 import { EurPipe, PctPipe } from '../../core/pipes/format-pipes';
 import { NotificationService } from '../../core/services/notification-service';
-import { ProductService } from '../../core/services/product-service';
-import { SaleService } from '../../core/services/sale-service';
+import { StatsDataService } from '../../core/services/stats-data-service';
 import { bestMonth, GroupBy, groupStats, margin, mergeStats, productTree, roi, Stats, StatsNode } from '../../core/utils/stats';
 import { normalize } from '../../core/utils/table';
 import { SalesChartComponent } from '../general-component/sales-chart-component/sales-chart-component';
@@ -28,13 +27,12 @@ const sortTree = (nodes: StatsNode[], value: (stats: Stats) => number): StatsNod
 /** Profit, revenue and costs of one product or lot, or of all of them. */
 @Component({
   selector: 'app-estadisticas-component',
-  imports: [BuscadorComponent, SalesChartComponent, DatePipe, EurPipe, PctPipe],
+  imports: [BuscadorComponent, StatsTabsComponent, SalesChartComponent, DatePipe, EurPipe, PctPipe],
   templateUrl: './estadisticas-component.html',
   styleUrl: './estadisticas-component.scss',
 })
 export class EstadisticasComponent implements OnInit {
-  private readonly saleService = inject(SaleService);
-  private readonly productService = inject(ProductService);
+  private readonly statsData = inject(StatsDataService);
   private readonly notificationService = inject(NotificationService);
 
   readonly categoryIcon = categoryIcon;
@@ -134,10 +132,10 @@ export class EstadisticasComponent implements OnInit {
   );
 
   ngOnInit() {
-    forkJoin({ sales: this.saleService.getSales(), stock: this.productService.getProducts() }).subscribe({
+    this.statsData.load().subscribe({
       next: ({ sales, stock }) => {
-        this.sales.set(sales.data);
-        this.stock.set(stock.products);
+        this.sales.set(sales);
+        this.stock.set(stock);
         this.loading.set(false);
       },
       error: () => {

@@ -65,6 +65,15 @@ export class AddloteComponent {
     };
   });
 
+  constructor() {
+    // A lot worked out in the calculator comes filled in (browser only: no history on the server)
+    const lot = (typeof history !== 'undefined' ? history.state?.lot : null) as Purchase | null;
+    if (lot?.products?.length) {
+      this.products.set(lot.products);
+      this.purchaseForm.patchValue({ shipping_cost: lot.shipping_cost });
+    }
+  }
+
   toggleSize(size: string) {
     const control = this.productForm.controls.size;
     control.setValue(control.value === size ? null : size);
