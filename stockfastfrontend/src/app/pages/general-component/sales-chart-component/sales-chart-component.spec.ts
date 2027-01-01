@@ -92,6 +92,19 @@ describe('SalesChartComponent', () => {
     ]);
   });
 
+  it('puts round numbers on the axis', () => {
+    const axis = (...quantities: number[]) => {
+      fixture.componentRef.setInput('data', quantities.map((quantity, i) => ({ sale_date: `2026-12-0${i + 1}`, quantity })));
+      const { min, max, tickAmount } = component.options().yaxis;
+      return [min, max, tickAmount];
+    };
+    expect(axis(1)).toEqual([0, 4, 4]);
+    expect(axis(30)).toEqual([0, 40, 4]);
+    expect(axis(2643)).toEqual([0, 3000, 3]);
+    // A loss goes below zero, with zero still on a mark
+    expect(axis(300, -120)).toEqual([-200, 400, 6]);
+  });
+
   it('compares with the previous period', () => {
     component.compare.set(true);
     fixture.componentRef.setInput('data', [

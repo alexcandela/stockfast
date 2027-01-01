@@ -280,15 +280,19 @@ export class SalesChartComponent {
 
   private yaxis(color: string) {
     const values: number[] = this.series().flatMap((s: { data: { y: number | null }[] }) => s.data.map((p) => p.y ?? 0));
-    // At least 4 lines, so a month with single sales does not look like big peaks, and room above the highest
-    const top = Math.max(4, Math.max(...values) + 1);
+    // Round marks (1, 2 or 5 × 10…), never decimals, with some room above the highest value.
+    // At least up to 4, so a month with single sales does not look like big peaks
+    const high = Math.max(4, Math.max(...values) * 1.05);
+    const low = Math.min(0, ...values);
+    const raw = Math.max(1, (high - low) / 5);
+    const power = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 5, 10].find((n) => n * power >= raw)! * power;
+    const max = Math.ceil(high / step) * step;
+    const min = Math.floor(low / step) * step;
     return {
-      // Profit can be negative
-      min: Math.min(0, ...values) < 0 ? undefined : 0,
-      // With few units, one line per unit: the automatic scale would use decimals
-      ...(top <= 6 && !this.money()
-        ? { max: top, tickAmount: top }
-        : { max: (max: number) => max * 1.1, forceNiceScale: true }),
+      min,
+      max,
+      tickAmount: Math.round((max - min) / step),
       labels: {
         formatter: (value: number) => `${WHOLE.format(value)}${this.money() ? ' €' : ''}`,
         style: { colors: color, fontSize: '12px' },
