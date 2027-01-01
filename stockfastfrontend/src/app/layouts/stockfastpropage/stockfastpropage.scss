@@ -13,6 +13,12 @@
   }
 }
 
+.bar,
+main {
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -28,8 +34,13 @@
 
 main {
   display: grid;
-  gap: clamp(2rem, 3vw, 3rem);
-  padding-bottom: clamp(2rem, 4vw, 4rem);
+  gap: clamp(2.5rem, 4vw, 4rem);
+  padding-bottom: clamp(2.5rem, 4vw, 4rem);
+
+  > *,
+  .details > * {
+    min-width: 0;
+  }
 }
 
 h2 {
@@ -39,161 +50,225 @@ h2 {
 }
 
 h3 {
-  font-size: 1.25rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
 }
 
-/* Faint grid that fades out behind the text, as in the StockClue landing */
+/* Close to the plans: together they are the first screen */
 .hero {
-  --line: color-mix(in srgb, var(--chart) 10%, transparent);
-
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(1.5rem, 3.5vw, 3.5rem);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      repeating-linear-gradient(90deg, transparent 0 39px, var(--line) 39px 40px),
-      repeating-linear-gradient(0deg, transparent 0 39px, var(--line) 39px 40px),
-      var(--accent-soft);
-    mask: linear-gradient(90deg, transparent 35%, #000);
-  }
+  margin-bottom: calc(clamp(2.5rem, 4vw, 4rem) * -1 + var(--sp-8));
+  padding-top: clamp(0.5rem, 2vw, 2rem);
 
   h1 {
-    margin-top: var(--sp-2);
-    font-size: clamp(1.75rem, 2.8vw, 3rem);
+    font-size: clamp(1.875rem, 3.4vw, 3.25rem);
     font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 62ch;
+    margin-top: var(--sp-3);
+    font-size: var(--fs-lg);
+    color: var(--text-2);
   }
 }
 
-.eyebrow {
-  font-weight: 600;
-  color: var(--accent-text);
-}
-
-.lead {
-  max-width: 52ch;
-  margin-top: var(--sp-3);
-  font-size: var(--fs-lg);
-  color: var(--text-2);
-}
-
-.plans,
-.tools,
-.facts {
+/* The yearly plan takes two thirds; the other two share the rest */
+.plans {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--gap);
 
   @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mobile {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .plan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   padding: var(--sp-6);
 
-  h3 {
+  > p:not(.price) {
+    color: var(--text-2);
+  }
+
+  h2 {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-3);
+    gap: var(--sp-2) var(--sp-3);
+    margin: 0;
+    font-size: 1.25rem;
   }
 
   .price {
-    margin-top: var(--sp-3);
-    font-size: 2.25rem;
+    margin-block: var(--sp-2);
+    font-size: 2rem;
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.1;
     letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
 
     span {
       font-size: var(--fs-md);
       font-weight: 400;
       letter-spacing: 0;
+    }
+  }
+
+  .link {
+    margin-top: var(--sp-3);
+  }
+}
+
+/* The plan to sell: the only block of solid color on the page */
+.yearly {
+  display: grid;
+  grid-row: span 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  background: linear-gradient(155deg, var(--accent), color-mix(in srgb, var(--accent) 62%, #000)) border-box;
+  color: var(--on-accent);
+
+  @include tablet {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .badge {
+    background: var(--on-accent);
+    color: #3a32b0;
+  }
+
+  .price {
+    margin-block: var(--sp-4) var(--sp-2);
+    font-size: clamp(2.75rem, 5vw, 4.25rem);
+    line-height: 1;
+  }
+
+  .cta,
+  .soon {
+    margin-top: var(--sp-6);
+  }
+
+  .cta {
+    height: 48px;
+    padding-inline: var(--sp-6);
+    border-color: transparent;
+    background: var(--on-accent);
+    color: #3a32b0;
+    font-weight: 700;
+
+    &:hover {
+      background: #e9e7ff;
+    }
+  }
+
+  .soon {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+
+  .hint {
+    max-width: 44ch;
+    margin-top: var(--sp-2);
+    font-size: var(--fs-sm);
+  }
+}
+
+/* Same year, two ways to pay it: the bars share one scale */
+.cost {
+  display: grid;
+  gap: var(--sp-4);
+  margin-top: var(--sp-5);
+
+  > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--sp-2);
+  }
+
+  dd {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    grid-column: 1 / -1;
+    height: 10px;
+    border-radius: 5px;
+    background: rgb(0 0 0 / 22%);
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: rgb(255 255 255 / 45%);
+    }
+  }
+
+  .less .track span {
+    background: var(--on-accent);
+  }
+}
+
+.saving {
+  margin-top: var(--sp-5);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: var(--sp-6);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+
+    p {
       color: var(--text-2);
     }
   }
 
-  .note {
-    margin-top: var(--sp-1);
-    color: var(--text-2);
-  }
-
-  ul {
-    display: grid;
-    gap: var(--sp-3);
-    margin-top: var(--sp-5);
-    padding-top: var(--sp-5);
-    border-top: 1px solid var(--border);
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-
-    .ico {
-      color: var(--positive);
-    }
-  }
-}
-
-/* Best price: the only highlighted plan */
-.best {
-  border-color: var(--chart);
-  background: linear-gradient(160deg, var(--accent-soft), transparent 65%), var(--glass);
-}
-
-.tools {
-  @media (min-width: 721px) and (max-width: 1023px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  > li {
-    --color: var(--accent-text);
-    --soft: var(--accent-soft);
-
-    padding: var(--sp-6);
-    transition: border-color var(--transition), transform var(--transition);
-
-    &:hover {
-      border-color: var(--color);
-      transform: translateY(-2px);
-    }
-  }
-
-  .green {
-    --color: var(--positive);
-    --soft: var(--positive-soft);
-  }
-
-  .amber {
-    --color: var(--warning);
-    --soft: var(--warning-soft);
-  }
-
-  .top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-
   .tile {
     display: grid;
+    flex: none;
     place-items: center;
     width: 44px;
     height: 44px;
-    border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--color) 20%, transparent);
-    color: var(--color);
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent-text);
 
     .ico {
       width: 1.5rem;
@@ -201,22 +276,128 @@ h3 {
     }
   }
 
+  ul {
+    display: grid;
+    gap: var(--sp-3);
+    margin-top: var(--sp-5);
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-2);
+
+    .ico {
+      flex: none;
+      margin-top: 0.15em;
+      color: var(--positive);
+    }
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(2.5rem, 4vw, 4rem) var(--gap);
+
+  @include tablet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Both sheets end at the same height */
+  > section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card {
+    flex: 1;
+  }
+}
+
+.compare {
+  padding: var(--sp-2) var(--sp-6);
+
+  @include mobile {
+    padding-inline: var(--sp-4);
+  }
+
+  table {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--sp-3) var(--sp-2);
+    text-align: left;
+  }
+
+  th:first-child {
+    padding-left: 0;
+    font-weight: 500;
+  }
+
+  thead th {
+    font-weight: 700;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--border);
+  }
+
+  td {
+    width: 27%;
+    color: var(--text-2);
+
+    &:last-child {
+      font-weight: 600;
+      color: var(--text);
+    }
+  }
+
+  .yes {
+    color: var(--positive);
+  }
+}
+
+.upcoming {
+  display: grid;
+  align-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+  }
+
+  .ico {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--text-3);
+  }
+
   h3 {
-    margin-top: var(--sp-4);
+    font-size: var(--fs-md);
+    font-weight: 600;
   }
 
   p {
-    max-width: 44ch;
-    margin-top: var(--sp-1);
-    font-size: var(--fs-lg);
+    font-size: var(--fs-sm);
     color: var(--text-2);
   }
 }
 
 .facts {
-  > div {
-    padding-top: var(--sp-4);
-    border-top: 1px solid var(--border-strong);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-6);
+
+  @include tablet {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   dt {

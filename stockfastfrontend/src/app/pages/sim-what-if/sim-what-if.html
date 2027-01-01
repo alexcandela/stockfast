@@ -1,0 +1,131 @@
+<div class="page">
+  <app-stats-tabs [tabs]="tabs" label="Simulador" />
+  <header class="page-head">
+    <div>
+      <h1>¿Y si…?</h1>
+      <p>Cambia algo de tus ventas pasadas y mira cuánto habrías ganado</p>
+    </div>
+    <div class="chips" role="group" aria-label="Ventas que se usan">
+      <button type="button" class="chip" [class.selected]="period() === 'all'" [attr.aria-pressed]="period() === 'all'"
+        (click)="period.set('all')">Todas</button>
+      <button type="button" class="chip" [class.selected]="period() === 'year'" [attr.aria-pressed]="period() === 'year'"
+        (click)="period.set('year')">Últimos 12 meses</button>
+    </div>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando tus ventas…' : '' }}</span>
+
+  <div class="tool-grid fill">
+    <div class="insight-stack">
+      <section class="card" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/filters.svg)"></span> ¿Qué cambias?</h2>
+          <button type="button" class="link" [disabled]="!touched()" (click)="reset()">Empezar de cero</button>
+        </header>
+        <div class="card-body levers">
+          <label class="field">
+            <span class="label">En qué producto</span>
+            <select (change)="setScope($event)">
+              <option value="" [selected]="activeScope() === null">En todos</option>
+              @for (product of products(); track product.key) {
+              <option [value]="product.key" [selected]="activeScope() === product.key">{{ product.name }}</option>
+              }
+            </select>
+          </label>
+          @for (lever of levers; track lever.key) {
+          <label class="lever">
+            <span class="lever-label">{{ lever.label }}</span>
+            <output>{{ change()[lever.key] ? (change()[lever.key] | eur: true) : 'Igual' }}</output>
+            <input type="range" [min]="-limit()" [max]="limit()" step="0.5" [value]="change()[lever.key]"
+              [attr.aria-valuetext]="change()[lever.key] | eur: true" (input)="set(lever.key, $event)">
+          </label>
+          }
+          <label class="lever">
+            <span class="lever-label">Cuánto crees que venderías</span>
+            <output>{{ change().volume ? (change().volume > 0 ? '+' : '') + change().volume + ' %' : 'Lo mismo' }}</output>
+            <input type="range" min="-50" max="50" step="5" [value]="change().volume"
+              [attr.aria-valuetext]="change().volume + ' %'" (input)="set('volume', $event)">
+          </label>
+        </div>
+      </section>
+
+      <section class="card insight-card grow drop" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2><span class="ico" style="--ico: url(/assets/icons/product.svg)"></span> ¿Qué dejas de vender?</h2>
+          <p>Desmárcalo</p>
+        </header>
+        <div class="insight-body">
+          @for (row of result().rows; track row.key) {
+          <label class="insight-row product" [class.removed]="row.removed">
+            <input type="checkbox" [checked]="!row.removed" (change)="toggle(row.key)">
+            <span class="name"><strong>{{ row.name }}</strong><small>{{ row.units }} vendidas</small></span>
+            <span class="figure">{{ row.after | eur }}
+              @if (row.after !== row.before) { <small>antes {{ row.before | eur }}</small> }</span>
+          </label>
+          } @empty {
+          <p class="insight-empty">{{ loading() ? 'Cargando…' : 'No hay ventas en este periodo.' }}</p>
+          }
+        </div>
+      </section>
+    </div>
+
+    <section class="card tool-result" aria-live="polite" [attr.aria-busy]="loading()">
+      @let r = result();
+      <div class="outcome" [class.good]="diff() > 0" [class.bad]="diff() < 0">
+        @if (!products().length) {
+        <span class="outcome-label">Aún no hay ventas</span>
+        <p class="outcome-note">Registra ventas y aquí podrás probar qué pasaría si cambias algo.</p>
+        } @else {
+        <span class="outcome-label">{{ diff() > 0 ? 'Habrías ganado de más' : diff() < 0 ? 'Habrías ganado de menos' : 'Ganaste' }}</span>
+        <strong class="outcome-value">{{ diff() ? (diff() | eur: true) : (r.before | eur) }}</strong>
+        @if (!touched()) {
+        <p class="outcome-note">Mueve algo a la izquierda o empieza por una de estas ideas:</p>
+        <div class="chips ideas">
+          @for (idea of ideas; track idea.label) {
+          <button type="button" class="chip" (click)="idea.apply()">{{ idea.label }}</button>
+          }
+        </div>
+        } @else if (r.spare !== null && r.spare >= 0) {
+        <p class="outcome-note">Podrías perder <strong>{{ r.spare }} de {{ r.scopeUnits }} ventas</strong> y ganarías lo mismo que antes.</p>
+        } @else if (r.spare !== null) {
+        <p class="outcome-note">Para ganar lo mismo tendrías que vender <strong>{{ -r.spare }} más</strong>, además de las {{ r.scopeUnits }} que vendiste.</p>
+        } @else if (r.freed) {
+        <p class="outcome-note">A cambio, no habrías gastado <strong>{{ r.freed | eur }}</strong> en lo que quitas.</p>
+        }
+
+        <dl class="versus">
+          <div><dt>Lo que ganaste</dt><dd>{{ r.before | eur }}</dd>
+            <span class="meter thick"><span [style.--value]="width(r.before)"></span></span></div>
+          <div><dt>Con el cambio</dt><dd>{{ r.after | eur }}</dd>
+            <span class="meter thick"><span class="now" [style.--value]="width(r.after)"></span></span></div>
+        </dl>
+        }
+      </div>
+
+      <div class="facts-grid">
+        <div class="fact">
+          <span class="fact-label">Ganabas por unidad</span>
+          <span class="fact-value">{{ r.perUnitBefore | eur }}</span>
+          <span class="fact-note">de media</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Ganarías por unidad</span>
+          <span class="fact-value">{{ r.perUnitAfter | eur }}</span>
+          <span class="fact-note">con el cambio</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Dinero que liberas</span>
+          <span class="fact-value">{{ r.freed ? (r.freed | eur) : '—' }}</span>
+          <span class="fact-note">{{ r.freed ? 'lo que costó lo que quitas' : 'al quitar productos' }}</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Si lo pones en el resto</span>
+          <span class="fact-value">{{ r.freed ? (r.reinvested | eur: true) : '—' }}</span>
+          <span class="fact-note">{{ r.freed ? 'aparte del resultado de arriba' : 'con lo que dejan los demás' }}</span>
+        </div>
+      </div>
+      <p class="insight-tip"><span class="ico" style="--ico: url(/assets/icons/info.svg)"></span>
+        Son tus ventas reales con otras cuentas, no una predicción: cuánto venderías al cambiar el precio lo decides tú.</p>
+    </section>
+  </div>
+</div>

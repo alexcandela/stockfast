@@ -195,7 +195,7 @@ const median = (values: number[]) => {
 };
 
 /** Models, not colours: "New Balance 560" with all its colours is one point. */
-function models(groups: Stats[]): Stats[] {
+export function models(groups: Stats[]): Stats[] {
   const flat: Stats[] = [];
   const walk = (nodes: StatsNode[]) =>
     nodes.forEach((node) => {
@@ -277,11 +277,14 @@ const nice = (n: number) => (n < 20 ? Math.round(n) : n < 100 ? Math.round(n / 5
 
 /**
  * Up to four price ranges cut by the user's own unit prices (quartiles), so each one has
- * sales whether they sell at 10 € or at 200 €.
+ * sales whether they sell at 10 € or at 200 €. `value` cuts by something else, e.g. cost.
  */
-export function priceTiers(sales: Venta[]): PriceTier[] {
+export function priceTiers(
+  sales: Venta[],
+  value: (sale: Venta) => number = (sale) => Number(sale.sale_price),
+): PriceTier[] {
   if (!sales.length) return [];
-  const units = sales.flatMap((sale) => Array(sale.quantity).fill(Number(sale.sale_price)) as number[]);
+  const units = sales.flatMap((sale) => Array(sale.quantity).fill(value(sale)) as number[]);
   units.sort((a, b) => a - b);
   const at = (q: number) => units[Math.min(units.length - 1, Math.floor(units.length * q))];
   const cuts = [...new Set([0.25, 0.5, 0.75].map((q) => nice(at(q))))].filter((cut) => cut > units[0]);
@@ -294,10 +297,10 @@ export function priceTiers(sales: Venta[]): PriceTier[] {
     return { label, min, max, units: 0, revenue: 0, benefit: 0 };
   });
   for (const sale of sales) {
-    const price = Number(sale.sale_price);
-    const tier = tiers.find((t) => price >= t.min && price < t.max)!;
+    const at = value(sale);
+    const tier = tiers.find((t) => at >= t.min && at < t.max)!;
     tier.units += sale.quantity;
-    tier.revenue += price * sale.quantity;
+    tier.revenue += Number(sale.sale_price) * sale.quantity;
     tier.benefit += Number(sale.benefit);
   }
   return tiers.filter((tier) => tier.units > 0);

@@ -1,0 +1,211 @@
+@use '../abstracts/mixins' as *;
+
+/*
+ * Pages to try things out (simulator, hunt list): what you set in a narrow column
+ * on the left, the result as the main block. Same layout as the purchase calculator.
+ */
+.tool-grid {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(320px, 400px) minmax(0, 1fr);
+  gap: var(--gap);
+
+  > * {
+    min-height: 0;
+  }
+
+  @include tablet {
+    display: flex;
+    flex-direction: column;
+
+    > * {
+      flex: none;
+    }
+  }
+}
+
+/* One setting: name and value on top, slider below */
+.lever {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+
+  &-label {
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  output {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--chart);
+    cursor: pointer;
+  }
+
+  small {
+    grid-column: 1 / -1;
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+  }
+}
+
+.levers {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+/* Main block: it scrolls inside on desktop, and the figure takes the free height */
+.tool-result {
+  container: tool / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  overflow-y: auto;
+
+  > * {
+    flex: none;
+  }
+
+  > .outcome {
+    flex: 1 0 auto;
+  }
+
+  @include tablet {
+    overflow: visible;
+  }
+}
+
+.outcome {
+  --tone: var(--chart);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-5);
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--tone) 10%, transparent), transparent 70%),
+    var(--surface-2);
+  text-align: center;
+
+  &.good {
+    --tone: var(--positive);
+  }
+
+  &.bad {
+    --tone: var(--negative);
+  }
+
+  &-label {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  &-value {
+    font-size: clamp(2.25rem, 9cqi, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  &.good &-value,
+  &.bad &-value {
+    color: var(--tone);
+  }
+
+  &-note {
+    max-width: 60ch;
+    color: var(--text-2);
+    text-wrap: balance;
+  }
+
+  @include short {
+    padding-block: var(--sp-4);
+  }
+}
+
+/* The other figures: four in a row or two and two, never an orphan */
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+
+  @container tool (max-width: 860px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container tool (max-width: 400px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fact {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+
+  &-label {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+
+  &-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  &-note {
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+  }
+}
+
+/* Laptops with little height: smaller figure and no small print, so it all fits */
+@media (max-height: 920px) and (min-width: 1024px) {
+  .tool-result {
+    padding: var(--sp-3);
+  }
+
+  .outcome {
+    padding-block: var(--sp-3);
+
+    &-value {
+      font-size: clamp(2rem, 6cqi, 2.75rem);
+    }
+  }
+}
+
+@media (max-height: 800px) and (min-width: 1024px) {
+  .fact {
+    padding-block: var(--sp-2);
+
+    &-note {
+      display: none;
+    }
+  }
+
+  .levers {
+    gap: var(--sp-2);
+  }
+}

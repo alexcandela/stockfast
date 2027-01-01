@@ -1,0 +1,477 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+/* The story of the year on the left, the image to share on the right */
+.year {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 27vw, 420px);
+  gap: var(--gap);
+
+  > * {
+    min-height: 0;
+  }
+
+  @include tablet {
+    display: flex;
+    flex-direction: column;
+
+    > * {
+      flex: none;
+    }
+  }
+}
+
+h2 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* Pieces of different sizes, each with its own shape */
+.story {
+  display: grid;
+  grid-template:
+    'headline headline style' auto
+    'podium podium sale' minmax(215px, 1.25fr)
+    'months months extras' minmax(150px, 1fr)
+    / minmax(0, 1fr) minmax(0, 1fr) minmax(200px, 0.85fr);
+  gap: var(--gap);
+  overflow-y: auto;
+
+  @include tablet {
+    grid-template-rows: auto 300px auto;
+    overflow: visible;
+  }
+
+  @include mobile {
+    grid-template:
+      'headline' auto
+      'style' auto
+      'podium' 290px
+      'sale' auto
+      'months' 230px
+      'extras' auto
+      / minmax(0, 1fr);
+  }
+}
+
+/* The one loud piece: solid violet, the year said out loud */
+.headline {
+  grid-area: headline;
+  container-type: inline-size;
+  display: grid;
+  align-content: center;
+  padding: var(--sp-5) var(--sp-6);
+  border-radius: var(--radius-lg);
+  background: #5148c9;
+  color: #fff;
+
+  h2 {
+    font-size: clamp(1.125rem, 3.6cqi, 1.5rem);
+    font-weight: 600;
+    color: inherit;
+  }
+
+  strong {
+    font-size: clamp(2.25rem, 11.5cqi, 4.75rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  p {
+    color: #e4e1ff;
+  }
+}
+
+.style {
+  grid-area: style;
+  display: grid;
+  align-content: center;
+  gap: var(--sp-1);
+  padding: var(--sp-5);
+
+  strong {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--accent-text);
+  }
+
+  p {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+}
+
+.podium {
+  grid-area: podium;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 0;
+  padding: var(--sp-4) var(--sp-5) 0;
+  overflow: hidden;
+
+  ol {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-2);
+    min-height: 0;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    min-height: 0;
+    text-align: center;
+  }
+
+  .ico {
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-bottom: var(--sp-1);
+    color: var(--accent-text);
+  }
+
+  strong {
+    display: -webkit-box;
+    overflow: hidden;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  small {
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .none {
+    grid-column: 1 / -1;
+    justify-content: center;
+    color: var(--text-3);
+  }
+}
+
+.step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin-top: var(--sp-2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  transform-origin: bottom;
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+  .place-1 & {
+    height: 46%;
+    background: #5148c9;
+    color: #fff;
+    animation-delay: 0.3s;
+  }
+
+  .place-2 & {
+    height: 30%;
+    animation-delay: 0.15s;
+  }
+
+  .place-3 & {
+    height: 18%;
+  }
+}
+
+/* The steps go up third, second, first */
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* A price tag: cut corners and a hole for the string */
+.best-sale {
+  grid-area: sale;
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: var(--sp-8) var(--sp-5) var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: #f6f5fd;
+  color: #1b1846;
+  clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 16px;
+    border: 4px solid #a29cf0;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  h2,
+  small {
+    color: #5c5886;
+  }
+
+  strong {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  p {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  :host-context([data-theme='light']) & {
+    background: #ffffff;
+  }
+}
+
+.months {
+  grid-area: months;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--sp-4);
+  }
+
+  p {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p span {
+    display: inline-block;
+  }
+
+  p span::first-letter {
+    text-transform: uppercase;
+  }
+
+  b {
+    color: var(--text);
+  }
+}
+
+.columns {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: 0 1px;
+  border-radius: var(--radius-sm);
+
+  .track {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    width: min(100%, 24px);
+    min-height: 0;
+
+    > span {
+      width: 100%;
+      min-height: 3px;
+      border-radius: 4px 4px 0 0;
+      background: color-mix(in srgb, var(--chart) 50%, transparent);
+      transition: background var(--transition);
+    }
+  }
+
+  .label {
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+  }
+
+  &.top .track > span,
+  &.active .track > span {
+    background: var(--chart);
+  }
+
+  &.top .label,
+  &.active .label {
+    color: var(--text);
+    font-weight: 700;
+  }
+}
+
+.extras {
+  grid-area: extras;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: var(--sp-2);
+  min-height: 0;
+  padding: var(--sp-3) var(--sp-5);
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--sp-3);
+  }
+
+  h2 {
+    grid-column: 1 / -1;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+  }
+
+  strong {
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+}
+
+.share {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  header {
+    display: grid;
+    gap: var(--sp-3);
+    padding: var(--sp-4) var(--sp-4) 0;
+  }
+
+  .chip {
+    flex: 1 1 auto;
+    padding: 0 var(--sp-2);
+  }
+}
+
+/* The image, as big as the card allows without cutting it */
+.preview {
+  flex: 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  padding: var(--sp-4);
+
+  canvas {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--radius);
+
+    @include tablet {
+      width: min(100%, 420px);
+      height: auto;
+    }
+  }
+}
+
+.share-foot {
+  display: grid;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-4) var(--sp-4);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h);
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--chart);
+  }
+}
+
+/* Laptops with little height */
+@media (max-height: 800px) and (min-width: 1024px) {
+  .story {
+    grid-template-rows: auto minmax(200px, 1.25fr) minmax(140px, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .headline {
+    padding-block: var(--sp-3);
+
+    strong {
+      font-size: clamp(2.25rem, 8cqi, 3.25rem);
+    }
+  }
+
+  .style {
+    padding-block: var(--sp-3);
+  }
+
+  .best-sale {
+    padding-bottom: var(--sp-3);
+  }
+
+  .extras {
+    gap: 0;
+    padding-block: var(--sp-2);
+  }
+}
+
+/* Small laptops: no room for both, so the image goes under the story */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .year {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+
+    > * {
+      flex: none;
+    }
+  }
+
+  .story {
+    grid-template-rows: auto 260px 210px;
+    overflow: visible;
+  }
+
+  .preview canvas {
+    width: 340px;
+    height: auto;
+  }
+}

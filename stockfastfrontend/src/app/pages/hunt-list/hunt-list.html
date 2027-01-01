@@ -1,0 +1,114 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Lista de caza</h1>
+      <p>Cuánto pagar, como mucho, por cada modelo que te interesa</p>
+    </div>
+    <button type="button" class="btn btn-primary" [attr.aria-expanded]="adding()" (click)="adding.set(!adding())">
+      <span class="ico" style="--ico: url(/assets/icons/plus.svg)"></span> Añadir modelo
+    </button>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando tus ventas…' : '' }}</span>
+
+  @if (adding()) {
+  <form class="card new" (submit)="add($event)">
+    <label class="field">
+      <span class="label">Modelo que buscas</span>
+      <input type="text" maxlength="100" placeholder="P. ej. Adidas Samba" [value]="newName()" (input)="newName.set(text($event))">
+    </label>
+    <label class="field">
+      <span class="label">Lo venderías a (€)</span>
+      <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" [value]="newPrice()" (input)="setNewPrice($event)">
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Añadir</button>
+      <button type="button" class="btn" (click)="adding.set(false)">Cancelar</button>
+    </div>
+    <p class="field-hint">Los modelos que añades y los que fijas se guardan solo en este dispositivo.</p>
+  </form>
+  }
+
+  <section class="card rules" aria-label="Tus condiciones">
+    <label class="field">
+      <span class="label">Quiero ganar al menos (€/ud.)</span>
+      <input type="number" min="0" step="1" inputmode="decimal" [placeholder]="suggested().wanted" [value]="wanted()" (input)="setRule('wanted', $event)">
+    </label>
+    <label class="field">
+      <span class="label">Envío que pagaré (€/ud.)</span>
+      <input type="number" min="0" step="0.01" inputmode="decimal" [placeholder]="suggested().shipping" [value]="shipping()" (input)="setRule('shipping', $event)">
+    </label>
+    <div class="field">
+      <span class="label" id="sell-at">Contando con venderlo a</span>
+      <div class="chips" role="group" aria-labelledby="sell-at">
+        <button type="button" class="chip" [class.selected]="!careful()" [attr.aria-pressed]="!careful()" (click)="careful.set(false)">Mi precio medio</button>
+        <button type="button" class="chip" [class.selected]="careful()" [attr.aria-pressed]="careful()" (click)="careful.set(true)">Mi precio más bajo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card card-list fill" [attr.aria-busy]="loading()">
+    <div class="toolbar">
+      <input type="search" class="control" placeholder="Buscar modelo" aria-label="Buscar modelo" [value]="search()" (input)="search.set(text($event))">
+      <div class="chips" role="group" aria-label="Mostrar">
+        @for (option of filters(); track option.key) {
+        <button type="button" class="chip" [class.selected]="filter() === option.key" [attr.aria-pressed]="filter() === option.key"
+          (click)="filter.set(option.key)">{{ option.label }} <span class="muted">{{ option.count }}</span></button>
+        }
+      </div>
+    </div>
+
+    @if (list().length) {
+    <ul class="hunt">
+      @for (prey of list(); track prey.key) {
+      <li class="prey" [class.pinned]="prey.pinned">
+        <div class="who">
+          <span class="tile"><span class="ico" [style.--ico]="(prey.categoryId ? categoryIcon(prey.categoryId) : null) ?? 'url(/assets/icons/tag.svg)'"></span></span>
+          <div>
+            <h2>{{ prey.name }}</h2>
+            <p>@if (prey.manual) { Aún no lo has vendido } @else { {{ prey.units }} {{ prey.units === 1 ? 'vendida' : 'vendidas' }} · {{ prey.stock ? prey.stock + ' en stock' : 'sin stock' }} }</p>
+          </div>
+          <button type="button" class="btn-icon" [class.active]="prey.pinned" [attr.aria-pressed]="prey.pinned" [attr.aria-label]="'Fijar ' + prey.name" title="Fijar arriba" (click)="togglePin(prey.key)">
+            <span class="ico" style="--ico: url(/assets/icons/crown.svg)"></span>
+          </button>
+          @if (prey.manual) {
+          <button type="button" class="btn-icon danger" [attr.aria-label]="'Quitar ' + prey.name" title="Quitar" (click)="remove(prey)">
+            <span class="ico" style="--ico: url(/assets/icons/delete.svg)"></span>
+          </button>
+          }
+        </div>
+
+        <div class="max">
+          <span>{{ prey.max > 0 ? 'Paga como mucho' : 'Mejor déjalo' }}</span>
+          <strong [class.none]="prey.max <= 0">{{ prey.max > 0 ? (prey.max | eur) : 'No te da' }}</strong>
+          <small>{{ prey.manual ? 'Lo venderías a' : 'Lo vendes a' }} {{ prey.avg | eur }}@if (prey.low !== prey.high) {, entre {{ prey.low | eur }} y {{ prey.high | eur }}}</small>
+        </div>
+
+        <div class="ask">
+          <label class="field">
+            <span class="label">Te piden (€)</span>
+            <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" [value]="prey.asked" (input)="setAsked(prey.key, $event)">
+          </label>
+          <p class="answer" aria-live="polite">
+            @if (prey.earn === null || prey.asked === null) { <span class="muted">Sin el envío</span> }
+            @else if (prey.asked <= prey.max) { <span class="pill good">Cómpralo</span> Ganas {{ prey.earn | eur }} }
+            @else if (prey.earn > 0) { <span class="pill warn">Regatea</span> Ganas {{ prey.earn | eur }} }
+            @else { <span class="pill bad">Déjalo</span> {{ prey.earn < 0 ? 'Pierdes' : 'Ganas' }} {{ (prey.earn < 0 ? -prey.earn : 0) | eur }} }
+          </p>
+        </div>
+      </li>
+      }
+    </ul>
+    } @else {
+    <div class="empty">
+      @if (search() || filter() !== 'all') {
+      <p>No hay modelos que coincidan.</p>
+      <button type="button" class="btn" (click)="search.set(''); filter.set('all')">Ver todos</button>
+      } @else if (!loading()) {
+      <p>Aún no hay modelos. Salen de tus ventas, y también puedes añadir los que buscas.</p>
+      <button type="button" class="btn" (click)="adding.set(true)">Añadir el primero</button>
+      }
+    </div>
+    }
+  </section>
+</div>

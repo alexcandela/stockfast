@@ -1,0 +1,119 @@
+<div class="page">
+  <app-stats-tabs />
+  <header class="page-head">
+    <div>
+      <h1>Tu año</h1>
+      <p>Lo mejor de tus ventas, y una imagen para compartirlo</p>
+    </div>
+    <div class="chips" role="group" aria-label="Año">
+      @for (option of years(); track option) {
+      <button type="button" class="chip" [class.selected]="year() === option" [attr.aria-pressed]="year() === option"
+        (click)="pick(option)">{{ option }}</button>
+      }
+    </div>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando tus ventas…' : '' }}</span>
+
+  @if (summary(); as s) {
+  <div class="year fill">
+    <div class="story">
+      <!-- The year in one sentence -->
+      <section class="headline">
+        <h2>{{ ongoing() ? 'En lo que va de ' + s.year : 'En ' + s.year }} vendiste {{ s.units }} {{ s.units === 1 ? 'cosa' : 'cosas' }} y {{ s.benefit < 0 ? 'perdiste' : 'ganaste' }}</h2>
+        <strong>{{ (s.benefit < 0 ? -s.benefit : s.benefit) | eur }}</strong>
+        <p>Cobraste {{ s.revenue | eur }}.
+          @if (versus() !== null) { {{ versus()! < 0 ? 'Son ' + (-versus()! | eur) + ' menos que en ' : 'Son ' + (versus() | eur) + ' más que en ' }}{{ s.year - 1 }}. }</p>
+      </section>
+
+      @if (s.style; as style) {
+      <section class="card style">
+        <h2>Tu estilo</h2>
+        <strong>{{ style.name }}</strong>
+        <p>{{ style.reason }}</p>
+      </section>
+      }
+
+      <section class="card podium">
+        <h2>Tu podio</h2>
+        <ol>
+          @for (product of podium(); track product.name) {
+          <li [style.order]="$index" [class]="'place-' + product.place" [attr.aria-label]="'Puesto ' + product.place + ': ' + product.name + ', ' + (product.benefit | eur)">
+            <span class="ico" [style.--ico]="(product.categoryId ? categoryIcon(product.categoryId) : null) ?? 'url(/assets/icons/product.svg)'"></span>
+            <strong>{{ product.name }}</strong>
+            <small>{{ product.benefit | eur }}</small>
+            <span class="step">{{ product.place }}</span>
+          </li>
+          } @empty {
+          <li class="none">Ningún producto dejó beneficio este año.</li>
+          }
+        </ol>
+      </section>
+
+      @if (s.bestSale; as sale) {
+      <section class="best-sale">
+        <h2>Tu mejor venta</h2>
+        <strong>{{ sale.benefit | eur: true }}</strong>
+        <p>{{ sale.name }}</p>
+        <small>Vendido por {{ sale.price | eur }} el {{ date(sale.date) }}</small>
+      </section>
+      }
+
+      <section class="card months">
+        <header>
+          <h2>Mes a mes</h2>
+          @if (shownMonth(); as m) {
+          <p aria-live="polite"><span>{{ month() === null ? 'El mejor, ' : '' }}{{ monthName(m.label) }}:</span>&ngsp;<b>{{ m.benefit | eur }}</b> con {{ m.units }} {{ m.units === 1 ? 'venta' : 'ventas' }}</p>
+          }
+        </header>
+        <div class="columns" (mouseleave)="month.set(null)">
+          @for (m of s.months; track m.label) {
+          <button type="button" class="column" [class.top]="s.bestMonth?.label === m.label" [class.active]="month() === $index"
+            [attr.aria-label]="monthName(m.label) + ': ' + (m.benefit | eur) + ' con ' + m.units + ' ventas'"
+            (mouseenter)="month.set($index)" (focus)="month.set($index)" (blur)="month.set(null)" (click)="month.set($index)">
+            <span class="track"><span [style.height.%]="height(m.benefit)"></span></span>
+            <span class="label">{{ m.label }}</span>
+          </button>
+          }
+        </div>
+      </section>
+
+      <section class="card extras">
+        @if (s.bestDay; as day) {
+        <div><h2>Tu mejor día</h2><strong>{{ date(day.date) }}</strong><small>{{ day.units }} {{ day.units === 1 ? 'venta' : 'ventas' }}</small></div>
+        }
+        @if (s.category; as category) {
+        <div><h2>Lo que más vendes</h2><strong>{{ category.name }}</strong><small>{{ category.units }} de {{ s.units }} ventas</small></div>
+        }
+        @if (s.supplier; as supplier) {
+        <div><h2>Mejor proveedor</h2><strong>{{ supplier.name }}</strong><small>{{ supplier.benefit | eur }}</small></div>
+        }
+      </section>
+    </div>
+
+    <section class="card share">
+      <header>
+        <h2>Compártelo</h2>
+        <div class="chips" role="group" aria-label="De qué va la imagen">
+          @for (option of topics; track option.key) {
+          <button type="button" class="chip" [class.selected]="topic() === option.key" [attr.aria-pressed]="topic() === option.key"
+            (click)="topic.set(option.key)">{{ option.label }}</button>
+          }
+        </div>
+      </header>
+      <div class="preview">
+        <canvas #card [attr.width]="cardWidth" [attr.height]="cardHeight" role="img"
+          [attr.aria-label]="'Imagen de ' + s.year + ' para compartir'"></canvas>
+      </div>
+      <div class="share-foot">
+        <label class="check"><input type="checkbox" [checked]="amounts()" (change)="amounts.set(!amounts())"> Enseñar lo que gano</label>
+        <button type="button" class="btn btn-primary" (click)="share()">Guardar imagen</button>
+      </div>
+    </section>
+  </div>
+  } @else {
+  <section class="card empty fill" [attr.aria-busy]="loading()">
+    <p>Aún no hay ventas. Cuando las haya, aquí verás tu año resumido.</p>
+  </section>
+  }
+</div>

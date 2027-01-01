@@ -1,0 +1,79 @@
+<div class="page">
+  <app-stats-tabs [tabs]="tabs" label="Simulador" />
+  <header class="page-head">
+    <div>
+      <h1>Pocos caros o muchos baratos</h1>
+      <p>El mismo dinero en productos de distinto coste, según lo que te han dejado</p>
+    </div>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando tus ventas…' : '' }}</span>
+
+  <section class="card settings">
+    <div class="money">
+      <label class="field">
+        <span class="label">Tengo para gastar (€)</span>
+        <input type="number" min="0" step="10" inputmode="decimal" placeholder="200" [value]="budget()" (input)="setBudget($event)">
+      </label>
+      <div class="chips" role="group" aria-label="Cantidades habituales">
+        @for (amount of presets; track amount) {
+        <button type="button" class="chip" [class.selected]="budget() === amount" [attr.aria-pressed]="budget() === amount"
+          (click)="budget.set(amount)">{{ amount }} €</button>
+        }
+      </div>
+    </div>
+    <label class="lever">
+      <span class="lever-label">¿Y si una parte no se vende?</span>
+      <output>{{ unsold() ? unsold() + ' % sin vender' : 'Lo vendo todo' }}</output>
+      <input type="range" min="0" max="50" step="5" [value]="unsold()" [attr.aria-valuetext]="unsold() + ' % sin vender'"
+        (input)="setUnsold($event)">
+    </label>
+  </section>
+
+  <section class="options fill" aria-label="Comparación" aria-live="polite">
+    @for (option of options(); track option.label) {
+    <article class="card option" [class.top]="winner()?.label === option.label">
+      <header>
+        <p>Productos que te cuestan</p>
+        <h2>{{ option.label }}</h2>
+        <div class="pills">
+          @if (winner()?.label === option.label) { <span class="pill good">Donde más ganas</span> }
+          @if (easiest()?.label === option.label) { <span class="pill">Más por venta</span> }
+          @if (option.history < enough) { <span class="pill warn">Pocos datos</span> }
+        </div>
+      </header>
+
+      @if (option.units) {
+      <div class="profit">
+        <span>{{ option.profit < 0 ? 'Perderías' : 'Ganarías' }}</span>
+        <strong [class.positive]="option.profit > 0" [class.negative]="option.profit < 0">{{ option.profit | eur: true }}</strong>
+        <div class="meter thick" aria-hidden="true"><span [style.--value]="option.profit > 0 ? (option.profit / maxProfit()) * 100 : 0"></span></div>
+      </div>
+      <dl class="rows">
+        <div><dt>Compras</dt><dd>{{ option.units }} {{ option.units === 1 ? 'unidad' : 'unidades' }}</dd></div>
+        @if (unsold()) { <div><dt>Vendes</dt><dd>{{ option.sold }}</dd></div> }
+        <div><dt>Ganas en cada una</dt><dd>{{ option.price - option.cost | eur }}</dd></div>
+        <div><dt>Recuperas el dinero</dt><dd>{{ option.toRecover === null ? 'Nunca' : 'con ' + option.toRecover + ' de ' + option.units }}</dd></div>
+        <div><dt>Si una no se vende</dt><dd>dejas de cobrar {{ option.price | eur }}</dd></div>
+        <div><dt>Te sobran</dt><dd>{{ option.spare | eur }}</dd></div>
+      </dl>
+      } @else {
+      <p class="insight-empty">No te llega para ninguno: cuestan {{ option.cost | eur }} de media.</p>
+      }
+      <p class="basis">Media de {{ option.history }} {{ option.history === 1 ? 'venta' : 'ventas' }}: te costaron {{ option.cost | eur }}, con envío, y las cobraste a {{ option.price | eur }}</p>
+    </article>
+    } @empty {
+    <div class="card empty">
+      <p>{{ loading() ? 'Cargando tus ventas…' : 'Aún no hay ventas: esta comparación sale de lo que ya has vendido.' }}</p>
+    </div>
+    }
+  </section>
+
+  @if (options().length === 1) {
+  <p class="card insight-tip note"><span class="ico" style="--ico: url(/assets/icons/info.svg)"></span>
+    Todo lo que has vendido te costó parecido, así que solo hay un tramo. Con productos de otro coste podrás comparar.</p>
+  } @else if (options().length && winner() && easiest() && winner()!.label !== easiest()!.label) {
+  <p class="card insight-tip note"><span class="ico" style="--ico: url(/assets/icons/info.svg)"></span>
+    Donde más ganas en total son {{ winner()!.sold }} ventas. Con los de {{ easiest()!.label.toLowerCase() }} ganas {{ easiest()!.profit | eur }}, pero con solo {{ easiest()!.sold }}: menos fotos, mensajes y paquetes.</p>
+  }
+</div>

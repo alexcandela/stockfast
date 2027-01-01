@@ -1,0 +1,160 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+/* What you set, in one row above everything it changes */
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-4) var(--sp-8);
+  padding: var(--sp-4) var(--sp-5);
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+
+  .field {
+    flex: 1 1 150px;
+    max-width: 220px;
+  }
+
+  .chip {
+    height: var(--control-h);
+  }
+}
+
+/* One column per range, as tall as the page */
+.options {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--gap);
+
+  @media (max-width: 1279px) {
+    grid-auto-flow: row;
+    grid-template: none / repeat(2, minmax(0, 1fr));
+    overflow-y: auto;
+  }
+
+  @include tablet {
+    overflow: visible;
+  }
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+  padding: var(--sp-5);
+  overflow-y: auto;
+
+  > * {
+    flex: none;
+  }
+
+  &.top {
+    border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+  }
+
+  header p {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+
+  h2 {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+  }
+
+  @media (max-width: 1279px) {
+    overflow: visible;
+  }
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  min-height: 1.5rem;
+  margin-top: var(--sp-2);
+}
+
+.profit {
+  display: grid;
+  gap: var(--sp-1);
+
+  > span {
+    color: var(--text-2);
+  }
+
+  strong {
+    font-size: var(--fs-2xl);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .meter {
+    margin-top: var(--sp-2);
+  }
+}
+
+.rows {
+  /* The rows share the free height, so there are no gaps */
+  flex: 1 0 auto;
+  align-content: space-between;
+
+  > div {
+    padding: var(--sp-2) 0;
+  }
+}
+
+.insight-empty {
+  flex: 1 0 auto;
+  height: auto;
+}
+
+.basis {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.note {
+  border-radius: var(--radius-lg);
+}
+
+/* Laptops with little height */
+@media (max-height: 800px) and (min-width: 1280px) {
+  .option {
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .pills,
+  .profit .meter {
+    margin-top: var(--sp-1);
+  }
+
+  .rows > div {
+    padding: 3px 0;
+  }
+
+  .basis {
+    padding-top: var(--sp-2);
+  }
+}

@@ -1,0 +1,171 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.plans {
+  min-height: 250px;
+}
+
+.plan {
+  width: 100%;
+  text-align: left;
+  transition: background var(--transition);
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &.selected {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 var(--chart);
+  }
+}
+
+/* The chart shares the free height with the big figure */
+.tool-result > .chart {
+  flex: 2 0 190px;
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .working {
+    background: var(--chart);
+  }
+
+  .pocket {
+    background: var(--chart-column-money);
+  }
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.readout {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: var(--text);
+  }
+
+  /* Its own line, always two lines tall: nothing moves as you read the months */
+  @container tool (max-width: 720px) {
+    flex-basis: 100%;
+    min-height: 2lh;
+    margin-left: 0;
+  }
+}
+
+.bars {
+  flex: 1;
+  display: flex;
+  min-height: 130px;
+  border-bottom: 1px solid var(--chart-axis);
+  margin-bottom: 1.25rem;
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  /* The gap belongs to the button: easier to hit */
+  padding: 0 1px;
+
+  .track {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2px;
+    width: min(100%, 24px);
+    height: 100%;
+  }
+
+  .track > span:first-child,
+  .working.top {
+    border-radius: 4px 4px 0 0;
+  }
+
+  &.active .track {
+    filter: brightness(1.18);
+  }
+
+  &.active::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--surface-hover);
+  }
+
+  .tick {
+    position: absolute;
+    top: calc(100% + 2px);
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+
+    &.minor {
+      display: none;
+    }
+  }
+}
+
+@include tablet {
+  .tool-result {
+    order: -1;
+  }
+
+  .tool-result > .chart {
+    flex: none;
+    height: 320px;
+  }
+}
+
+/* Laptops with little height */
+@media (max-height: 800px) and (min-width: 1024px) {
+  .tool-result > .chart {
+    flex-basis: 165px;
+  }
+
+  .chart {
+    gap: var(--sp-1);
+    padding: var(--sp-3);
+  }
+
+  .bars {
+    min-height: 80px;
+  }
+
+  .outcome {
+    gap: 0;
+  }
+
+  .plans {
+    min-height: 260px;
+  }
+}

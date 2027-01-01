@@ -11,11 +11,14 @@ export interface StatsData {
   stock: Product[];
 }
 
+/** Pages that share the data. */
+const PAGES = ['/estadisticas', '/simulador'];
+
 /** How long the statistics pages reuse the data before asking the API again. */
 const FRESH_MS = 60_000;
 
 /**
- * Sales and stock for the statistics pages. Moving between their tabs reuses the same
+ * Sales and stock for the statistics pages and the Pro tools. Moving between their tabs reuses the same
  * request instead of downloading everything again; leaving them drops it, so a sale
  * made meanwhile always shows.
  */
@@ -27,7 +30,9 @@ export class StatsDataService {
 
   constructor() {
     inject(Router).events.subscribe((event) => {
-      if (event instanceof NavigationEnd && !event.urlAfterRedirects.startsWith('/estadisticas')) this.cache = null;
+      if (event instanceof NavigationEnd && !PAGES.some((page) => event.urlAfterRedirects.startsWith(page))) {
+        this.cache = null;
+      }
     });
   }
 

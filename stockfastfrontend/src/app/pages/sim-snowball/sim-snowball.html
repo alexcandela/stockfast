@@ -1,0 +1,130 @@
+<div class="page">
+  <app-stats-tabs [tabs]="tabs" label="Simulador" />
+  <header class="page-head">
+    <div>
+      <h1>Bola de nieve</h1>
+      <p>Hasta dónde llegas si vuelves a comprar con lo que ganas</p>
+    </div>
+    <div class="chips" role="group" aria-label="Plazo">
+      @for (option of [6, 12, 24]; track option) {
+      <button type="button" class="chip" [class.selected]="months() === option" [attr.aria-pressed]="months() === option"
+        (click)="setMonths(option)">{{ option }} meses</button>
+      }
+    </div>
+  </header>
+
+  <span class="sr-only" role="status">{{ loading() ? 'Cargando tus ventas…' : '' }}</span>
+
+  <div class="tool-grid fill">
+    <div class="insight-stack">
+      <section class="card" [attr.aria-busy]="loading()">
+        <header class="card-head"><h2><span class="ico" style="--ico: url(/assets/icons/filters.svg)"></span> Tu plan</h2></header>
+        <div class="card-body levers">
+          <div class="form-grid">
+            <label class="field">
+              <span class="label">Empiezas con (€)</span>
+              <input type="number" min="0" step="10" inputmode="decimal" placeholder="200" [value]="start()" (input)="setNum(start, $event)">
+            </label>
+            <label class="field">
+              <span class="label">Ventas que puedes hacer al mes</span>
+              <input type="number" min="0" step="1" inputmode="numeric" [placeholder]="own()?.bestMonthUnits ?? ''"
+                [value]="maxUnits()" (input)="setNum(maxUnits, $event)">
+            </label>
+          </div>
+          @if (own(); as o) { <p class="field-hint">En tu mejor mes vendiste {{ o.bestMonthUnits }}.</p> }
+          <label class="lever">
+            <span class="lever-label">De lo que ganas, reinviertes</span>
+            <output>{{ reinvest() }} %</output>
+            <input type="range" min="0" max="100" step="10" [value]="reinvest()" [attr.aria-valuetext]="reinvest() + ' %'" (input)="setRange(reinvest, $event)">
+            <small>El resto te lo quedas</small>
+          </label>
+          <label class="lever">
+            <span class="lever-label">De lo que compras, vendes cada mes</span>
+            <output>{{ turnover() }} %</output>
+            <input type="range" min="10" max="100" step="10" [value]="turnover()" [attr.aria-valuetext]="turnover() + ' %'" (input)="setRange(turnover, $event)">
+            <small>Ajústalo tú: la mitad es solo un punto de partida</small>
+          </label>
+        </div>
+      </section>
+
+      <section class="card insight-card grow plans" [attr.aria-busy]="loading()">
+        <header class="card-head"><h2><span class="ico" style="--ico: url(/assets/icons/layers.svg)"></span> ¿Reinvertir o quedártelo?</h2></header>
+        <div class="insight-body">
+          @for (plan of plans(); track plan.label) {
+          <button type="button" class="insight-row plan" [class.selected]="reinvest() === plan.reinvest" [attr.aria-pressed]="reinvest() === plan.reinvest"
+            (click)="reinvest.set(plan.reinvest)">
+            <span class="name"><strong>{{ plan.label }}</strong><small>{{ plan.end.pocket | eur }} en tu bolsillo</small></span>
+            <span class="figure">{{ plan.end.working + plan.end.pocket | eur }}<small>en total</small></span>
+          </button>
+          }
+        </div>
+      </section>
+    </div>
+
+    <section class="card tool-result" [attr.aria-busy]="loading()">
+      @if (last(); as end) {
+      <div class="outcome" [class.good]="profit() > 0" [class.bad]="profit() < 0">
+        <span class="outcome-label">En {{ months() }} meses tendrías</span>
+        <strong class="outcome-value">{{ end.working + end.pocket | eur }}</strong>
+        <p class="outcome-note">{{ end.working | eur }} para seguir comprando y {{ end.pocket | eur }} en tu bolsillo</p>
+      </div>
+
+      <figure class="chart">
+        <figcaption>
+          <span class="legend"><i class="working"></i>Para comprar</span>
+          <span class="legend"><i class="pocket"></i>En tu bolsillo</span>
+          @if (shown(); as p) {
+          <span class="readout"><strong>{{ p.month ? 'Mes ' + p.month : 'Al empezar' }}:</strong> {{ p.working + p.pocket | eur }} · {{ p.working | eur }} para comprar y {{ p.pocket | eur }} en tu bolsillo</span>
+          }
+        </figcaption>
+        <div class="bars" (mouseleave)="picked.set(null)">
+          @for (p of points(); track p.month) {
+          <button type="button" class="bar" [class.active]="picked() === p.month"
+            [attr.aria-label]="(p.month ? 'Mes ' + p.month : 'Al empezar') + ': ' + (p.working | eur) + ' para comprar y ' + (p.pocket | eur) + ' en tu bolsillo'"
+            (mouseenter)="picked.set(p.month)" (focus)="picked.set(p.month)" (blur)="picked.set(null)" (click)="picked.set(p.month)">
+            <span class="track">
+              <span class="pocket" [style.height.%]="height(p.pocket)"></span>
+              <span class="working" [class.top]="!p.pocket" [style.height.%]="height(p.working)"></span>
+            </span>
+            <span class="tick" [class.minor]="p.month % (months() / 6)">{{ p.month }}</span>
+          </button>
+          }
+        </div>
+      </figure>
+
+      <div class="facts-grid">
+        <div class="fact">
+          <span class="fact-label">Ganas en total</span>
+          <span class="fact-value">{{ profit() | eur: true }}</span>
+          <span class="fact-note">antes de impuestos y otros gastos</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Doblas tu dinero</span>
+          <span class="fact-value">{{ doubledAt() ? 'Mes ' + doubledAt() : 'Todavía no' }}</span>
+          <span class="fact-note">{{ doubledAt() ? 'contando lo que te quedas' : 'en este plazo' }}</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Llegas a tu tope</span>
+          <span class="fact-value">{{ cappedFrom() ? 'Mes ' + cappedFrom() : 'No llegas' }}</span>
+          <span class="fact-note">{{ cappedFrom() ? 'más dinero que ventas' : 'aún puedes vender más' }}</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Por cada 10 € ganas</span>
+          <span class="fact-value">{{ own()!.rate * 10 | eur }}</span>
+          <span class="fact-note">tu media, con envío</span>
+        </div>
+      </div>
+      <p class="insight-tip" [class.warn]="cappedFrom()">
+        <span class="ico" [style.--ico]="cappedFrom() ? 'url(/assets/icons/warning.svg)' : 'url(/assets/icons/info.svg)'"></span>
+        {{ cappedFrom()
+          ? 'Desde el mes ' + cappedFrom() + ' te frena el número de ventas, no el dinero: reinvertir más ya no ayuda. Toca vender productos más caros o quedarte lo que ganas.'
+          : 'Es una estimación: supone que todos los meses ganas lo mismo que de media hasta ahora.' }}</p>
+      } @else {
+      <div class="outcome">
+        <span class="outcome-label">{{ loading() ? 'Cargando…' : 'Aún no hay ventas' }}</span>
+        <p class="outcome-note">La bola de nieve sale de lo que ganas de media en tus ventas.</p>
+      </div>
+      }
+    </section>
+  </div>
+</div>

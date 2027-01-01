@@ -1,13 +1,33 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-/** Tabs shared by the statistics pages. */
+export interface Tab {
+  path: string;
+  label: string;
+  icon: string;
+}
+
+const STATS_TABS: Tab[] = [
+  { path: '/estadisticas', label: 'Resumen', icon: 'analytics' },
+  { path: '/estadisticas/lotes', label: 'Lotes', icon: 'layers' },
+  { path: '/estadisticas/productos', label: 'Productos', icon: 'product' },
+  { path: '/estadisticas/precios', label: 'Precios y fechas', icon: 'calendar' },
+  { path: '/estadisticas/tu-ano', label: 'Tu año', icon: 'trophy' },
+];
+
+export const SIMULATOR_TABS: Tab[] = [
+  { path: '/simulador', label: '¿Y si…?', icon: 'filters' },
+  { path: '/simulador/presupuesto', label: 'Pocos caros o muchos baratos', icon: 'layers' },
+  { path: '/simulador/bola-de-nieve', label: 'Bola de nieve', icon: 'profit' },
+];
+
+/** Tabs of a group of pages: the statistics ones unless told otherwise. */
 @Component({
   selector: 'app-stats-tabs',
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="tabs" aria-label="Estadísticas">
-      @for (tab of tabs; track tab.path) {
+    <nav class="tabs" [attr.aria-label]="label()">
+      @for (tab of tabs(); track tab.path) {
         <a class="tab" [routerLink]="tab.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page">
           <span class="ico" [style.--ico]="'url(/assets/icons/' + tab.icon + '.svg)'"></span>
@@ -68,10 +88,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   `,
 })
 export class StatsTabsComponent {
-  readonly tabs = [
-    { path: '/estadisticas', label: 'Resumen', icon: 'analytics' },
-    { path: '/estadisticas/lotes', label: 'Lotes', icon: 'layers' },
-    { path: '/estadisticas/productos', label: 'Productos', icon: 'product' },
-    { path: '/estadisticas/precios', label: 'Precios y fechas', icon: 'calendar' },
-  ];
+  readonly tabs = input(STATS_TABS);
+  readonly label = input('Estadísticas');
 }

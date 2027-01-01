@@ -4,30 +4,88 @@
 </header>
 
 <main>
-  <section class="card hero">
-    <p class="eyebrow">Stockfast Pro</p>
-    <h1>Entiende mejor lo que vendes</h1>
-    <p class="lead">Añade estadísticas y más herramientas a tu stock y tus ventas, con los datos que ya tienes.</p>
+  <section class="hero">
+    <h1>Compra sabiendo cuánto puedes ganar</h1>
+    <p>
+      Stockfast Pro usa tus propias ventas para decirte qué productos te dejan dinero y cuánto pagar, como mucho, por el
+      próximo lote.
+    </p>
+  </section>
+
+  <section class="plans" aria-label="Planes">
+    <article class="card plan yearly">
+      <div class="offer">
+        <h2>Pro anual <span class="badge">Recomendado</span></h2>
+        <p class="price">{{ prices.yearlyPerMonth }} <span>al mes</span></p>
+        <p>{{ prices.yearly }} en un solo pago al año</p>
+
+        @if (isPro) {
+        <a class="btn cta" routerLink="/estadisticas">Abrir Estadísticas</a>
+        <p class="hint">Ya tienes Pro en tu cuenta.</p>
+        } @else if (isLogged) {
+        <p class="soon">Disponible muy pronto</p>
+        <p class="hint">Todavía no se puede contratar. Mientras tanto, sigue con Free.</p>
+        } @else {
+        <a class="btn cta" routerLink="/login" [queryParams]="{ demo: 1 }">Probar Pro en la demo</a>
+        <p class="hint">Con datos de ejemplo y sin registrarte. Pro se podrá contratar muy pronto.</p>
+        }
+      </div>
+
+      <div class="why">
+        <h3>12 meses de Pro al precio de 10</h3>
+        <dl class="cost">
+          <div>
+            <dt>Mes a mes</dt>
+            <dd>{{ prices.monthlyPerYear }}</dd>
+            <span class="track" aria-hidden="true"><span></span></span>
+          </div>
+          <div class="less">
+            <dt>Anual</dt>
+            <dd>{{ prices.yearly }}</dd>
+            <span class="track" aria-hidden="true"><span [style.width.%]="yearlyShare"></span></span>
+          </div>
+        </dl>
+        <p class="saving">Ahorras {{ prices.saving }} al año</p>
+        <p class="hint">Un solo artículo al mes que te deje 6 € ya lo paga.</p>
+      </div>
+    </article>
+
+    <article class="card plan">
+      <h2>Pro mensual</h2>
+      <p class="price">{{ prices.monthly }} <span>al mes</span></p>
+      <p>Las mismas herramientas que el anual, pagando mes a mes.</p>
+    </article>
+
+    <article class="card plan">
+      <h2>
+        Free
+        @if (isLogged && !isPro) {
+        <span class="badge badge-up">Tu plan actual</span>
+        }
+      </h2>
+      <p class="price">0 € <span>para siempre</span></p>
+      <p>Para llevar tus lotes, tu stock y tus ventas.</p>
+      @if (!isLogged) {
+      <a class="link" routerLink="/register">Crear cuenta gratis</a>
+      }
+    </article>
   </section>
 
   <section>
-    <h2>Planes</h2>
-    <div class="plans">
-      @for (plan of plans; track plan.name) {
-      <article class="card plan" [class.best]="plan.best">
-        <h3>
-          {{ plan.name }}
-          @if (plan.current) {
-          <span class="badge badge-up">Tu plan actual</span>
-          } @else if (plan.pro && !isPro) {
-          <span class="badge badge-pro">Muy pronto</span>
-          }
-        </h3>
-        <p class="price">{{ plan.price }} <span>{{ plan.period }}</span></p>
-        <p class="note">{{ plan.note }}</p>
+    <h2>Lo que sabrás con Pro</h2>
+    <div class="tools">
+      @for (tool of tools; track tool.title) {
+      <article class="card">
+        <header>
+          <span class="tile"><span class="ico" [style.--ico]="'url(/assets/icons/' + tool.icon + '.svg)'"></span></span>
+          <div>
+            <h3>{{ tool.title }}</h3>
+            <p>{{ tool.text }}</p>
+          </div>
+        </header>
         <ul>
-          @for (item of plan.items; track item) {
-          <li><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span> {{ item }}</li>
+          @for (answer of tool.answers; track answer) {
+          <li><span class="ico" style="--ico: url(/assets/icons/check.svg)"></span> {{ answer }}</li>
           }
         </ul>
       </article>
@@ -35,26 +93,49 @@
     </div>
   </section>
 
-  <section>
-    <h2>Herramientas Pro</h2>
-    <ul class="tools">
-      @for (tool of tools; track tool.title) {
-      <li class="card" [class]="tool.color">
-        <div class="top">
-          <span class="tile"><span class="ico" [style.--ico]="'url(/assets/icons/' + tool.icon + '.svg)'"></span></span>
-          @if (!tool.ready) {
-          <span class="badge">Próximamente</span>
-          }
-        </div>
-        <h3>{{ tool.title }}</h3>
-        <p>{{ tool.text }}</p>
-      </li>
-      }
-    </ul>
-  </section>
+  <div class="details">
+    <section>
+      <h2>Free y Pro, punto por punto</h2>
+      <div class="card compare">
+        <table>
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Función</span></th><th scope="col">Free</th><th scope="col">Pro</th></tr>
+          </thead>
+          <tbody>
+            @for (row of comparison; track row.label) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              @for (value of [row.free, row.pro]; track $index) {
+              <td>
+                @if (value === true) {
+                <span class="ico yes" style="--ico: url(/assets/icons/check.svg)"></span><span class="sr-only">Incluido</span>
+                } @else if (value === false) {
+                <span class="no" aria-hidden="true">–</span><span class="sr-only">No incluido</span>
+                } @else { {{ value }} }
+              </td>
+              }
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>En camino</h2>
+      <ul class="card upcoming">
+        @for (tool of upcoming; track tool.title) {
+        <li>
+          <span class="ico" [style.--ico]="'url(/assets/icons/' + tool.icon + '.svg)'"></span>
+          <div><h3>{{ tool.title }}</h3><p>{{ tool.text }}</p></div>
+        </li>
+        }
+      </ul>
+    </section>
+  </div>
 
   <section>
-    <h2>Bueno saberlo</h2>
+    <h2>Antes de decidir</h2>
     <dl class="facts">
       @for (fact of facts; track fact.title) {
       <div><dt>{{ fact.title }}</dt><dd>{{ fact.text }}</dd></div>

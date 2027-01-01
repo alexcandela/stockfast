@@ -1,0 +1,81 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.drop {
+  min-height: 220px;
+}
+
+.link:disabled {
+  opacity: 0.45;
+  cursor: default;
+  text-decoration: none;
+}
+
+.product {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  cursor: pointer;
+  transition: background var(--transition);
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--chart);
+  }
+
+  &.removed .name strong {
+    color: var(--text-3);
+    text-decoration: line-through;
+  }
+}
+
+.ideas {
+  justify-content: center;
+  margin-top: var(--sp-2);
+}
+
+/* Before and after, one bar over the other */
+.versus {
+  display: grid;
+  gap: var(--sp-3);
+  width: min(100%, 520px);
+  margin-top: var(--sp-4);
+
+  > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--sp-1) var(--sp-3);
+    text-align: left;
+  }
+
+  dt {
+    color: var(--text-2);
+  }
+
+  dd {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meter {
+    grid-column: 1 / -1;
+
+    > span {
+      background: var(--chart-axis);
+    }
+
+    > .now {
+      background: var(--chart);
+    }
+  }
+}
+
+/* Phone and tablet: the result first, as it is what changes */
+@include tablet {
+  .tool-result {
+    order: -1;
+  }
+}

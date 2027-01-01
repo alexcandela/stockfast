@@ -2,7 +2,17 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Authservice } from '../../core/services/authservice';
 
-/** Page that explains the Pro plan. Information only: Pro cannot be bought yet. */
+const MONTHLY = 6.99;
+const YEARLY = 69.9;
+
+/** Worked out in cents, so 5.825 always rounds to 5,83. */
+const euros = (amount: number) =>
+  (Math.round(Number((amount * 100).toFixed(4))) / 100).toLocaleString('es-ES', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }) + '\u00a0€';
+
+/** Page that sells the Pro plan, the yearly one first. Pro cannot be bought yet, and the page says so. */
 @Component({
   selector: 'app-stockfastpropage',
   imports: [RouterLink],
@@ -16,98 +26,92 @@ export class Stockfastpropage {
   readonly isPro = this.isLogged && this.authService.getUserPlan()?.toLowerCase() === 'pro';
   readonly home = this.isLogged ? '/general' : '/login';
 
-  readonly plans = [
-    {
-      name: 'Free',
-      price: '0 €',
-      period: 'para siempre',
-      note: 'Para llevar tus compras y ventas.',
-      items: ['Lotes, stock y ventas sin límite', 'Beneficio de cada venta', 'Resumen de este mes y del anterior'],
-      pro: false,
-      best: false,
-      current: this.isLogged && !this.isPro,
-    },
-    {
-      name: 'Pro mensual',
-      price: '6,99 €',
-      period: 'al mes',
-      note: 'Para saber qué te deja dinero.',
-      items: ['Todo lo de Free', 'Estadísticas por producto y por lote', 'Calculadora de compra', 'Resumen de cualquier mes'],
-      pro: true,
-      best: false,
-      current: false,
-    },
-    {
-      name: 'Pro anual',
-      price: '69,90 €',
-      period: 'al año',
-      note: 'Sale a 5,83 € al mes.',
-      items: ['Todo lo de Pro mensual', 'Pagas 10 meses y tienes 12', 'Un solo pago al año'],
-      pro: true,
-      best: true,
-      current: false,
-    },
-  ];
+  readonly prices = {
+    monthly: euros(MONTHLY),
+    monthlyPerYear: euros(MONTHLY * 12),
+    yearly: euros(YEARLY),
+    yearlyPerMonth: euros(YEARLY / 12),
+    saving: euros(MONTHLY * 12 - YEARLY),
+  };
 
-  /** Same tools, in the same words, as the Pro menu of the dashboard. */
+  /** What the yearly plan costs, as a % of twelve monthly payments. */
+  readonly yearlyShare = (YEARLY / (MONTHLY * 12)) * 100;
+
+  /** Only what already works. */
   readonly tools = [
     {
       icon: 'analytics',
-      color: 'violet',
       title: 'Estadísticas',
-      text: 'Cuánto ganas con cada producto y cada lote, qué lotes ya se han pagado solos, qué productos son estrellas o trampas y en qué precios y días vendes mejor.',
-      ready: true,
+      text: 'Lo que ya has vendido, explicado.',
+      answers: [
+        'Cuánto ganas con cada producto y cada lote',
+        'Qué lotes ya se han pagado solos',
+        'Qué productos te conviene volver a comprar',
+        'A qué precios y qué días vendes mejor',
+        'Tu año resumido en una imagen para compartir',
+      ],
     },
     {
       icon: 'money',
-      color: 'green',
       title: 'Calculadora de compra',
-      text: 'Antes de comprar un lote o un producto: cuánto pagar como mucho, según lo que ya has vendido.',
-      ready: true,
+      text: 'Las cuentas, antes de pagar.',
+      answers: [
+        'Cuánto ganarías con un lote o un producto',
+        'Cuánto pagar como mucho por él',
+        'Cuántas unidades vender para recuperar el dinero',
+        'El precio mínimo para no perder',
+      ],
     },
     {
-      icon: 'seo',
-      color: 'green',
-      title: 'SEO',
-      text: 'Ayuda para que tus anuncios se encuentren mejor, con títulos y descripciones más claros.',
-      ready: false,
+      icon: 'filters',
+      title: 'Simulador',
+      text: 'Prueba un cambio antes de hacerlo.',
+      answers: [
+        'Cuánto habrías ganado con otro precio',
+        'Cuántas ventas puedes perder si subes precios',
+        'Si te compensan pocos caros o muchos baratos',
+        'Hasta dónde llegas reinvirtiendo lo que ganas',
+      ],
     },
     {
-      icon: 'bot',
-      color: 'amber',
-      title: 'Automatización',
-      text: 'Menos tareas repetitivas al llevar tu stock y tus ventas.',
-      ready: false,
-    },
-    {
-      icon: 'integrations',
-      color: 'amber',
-      title: 'Integraciones',
-      text: 'Conecta Stockfast con otras herramientas que ya usas para vender.',
-      ready: false,
-    },
-    {
-      icon: 'api',
-      color: 'violet',
-      title: 'Acceso API',
-      text: 'Usa tus datos de Stockfast desde tus propias aplicaciones.',
-      ready: false,
-    },
-    {
-      icon: 'support',
-      color: 'green',
-      title: 'Soporte',
-      text: 'Atención prioritaria cuando tengas una duda o un problema.',
-      ready: false,
+      icon: 'lupa',
+      title: 'Lista de caza',
+      text: 'Para mirarla en el móvil mientras buscas.',
+      answers: [
+        'Cuánto pagar como mucho por cada modelo',
+        'Cuánto ganarías con el precio que te piden',
+        'Qué modelos se te han acabado',
+        'Los modelos nuevos que quieras seguir',
+      ],
     },
   ];
 
+  readonly comparison: { label: string; free: boolean | string; pro: boolean | string }[] = [
+    { label: 'Lotes, stock y ventas', free: 'Sin límite', pro: 'Sin límite' },
+    { label: 'Beneficio de cada venta', free: true, pro: true },
+    { label: 'Resumen mes a mes', free: 'Este y el anterior', pro: 'Cualquier mes' },
+    { label: 'Estadísticas', free: false, pro: true },
+    { label: 'Calculadora de compra', free: false, pro: true },
+    { label: 'Simulador', free: false, pro: true },
+    { label: 'Lista de caza', free: false, pro: true },
+  ];
+
+  readonly upcoming = [
+    { icon: 'bot', title: 'Automatización', text: 'Menos tareas repetitivas con tu stock y tus ventas.' },
+    { icon: 'integrations', title: 'Integraciones', text: 'Conexión con otras herramientas que usas para vender.' },
+    { icon: 'api', title: 'Acceso API', text: 'Tus datos, desde tus propias aplicaciones.' },
+    { icon: 'support', title: 'Soporte', text: 'Atención prioritaria si tienes un problema.' },
+  ];
+
   readonly facts = [
-    { title: 'No empiezas de cero', text: 'Pro usa las ventas que ya tienes registradas.' },
+    { title: '¿Tengo que empezar de cero?', text: 'No. Pro usa las ventas que ya tienes registradas.' },
     {
-      title: 'El beneficio es real',
-      text: 'Al precio de venta se le resta la compra y la parte del envío de cada unidad.',
+      title: '¿El beneficio es real?',
+      text: 'Sí. Al precio de venta se le resta la compra y la parte del envío de cada unidad.',
     },
-    { title: 'Llegará muy pronto', text: 'Pro aún no se puede contratar. Mientras tanto, puedes usar Free.' },
+    {
+      title: '¿Puedo contratarlo ya?',
+      text: 'Todavía no, llegará muy pronto. Mientras tanto, puedes usar Free.',
+    },
   ];
 }

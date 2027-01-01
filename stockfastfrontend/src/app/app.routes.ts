@@ -9,8 +9,6 @@ import { proGuard } from './core/guards/pro-guard';
 
 /** Pro tools of the menu that are still not ready: all show the same page. */
 const pendingTools: Routes = Object.entries({
-  seo: 'SEO',
-  automatizacion: 'Automatización',
   integraciones: 'Integraciones',
   api: 'Acceso API',
   soporte: 'Soporte',
@@ -78,7 +76,17 @@ export const routes: Routes = [
         lotes: () => import('./pages/stats-lotes/stats-lotes').then((m) => m.StatsLotes),
         productos: () => import('./pages/stats-productos/stats-productos').then((m) => m.StatsProductos),
         precios: () => import('./pages/stats-precios/stats-precios').then((m) => m.StatsPrecios),
+        'tu-ano': () => import('./pages/stats-year/stats-year').then((m) => m.StatsYear),
       }).map(([path, loadComponent]) => ({ path: `estadisticas/${path}`, canActivate: [proGuard], loadComponent })),
+      ...Object.entries({
+        simulador: () => import('./pages/sim-what-if/sim-what-if').then((m) => m.SimWhatIf),
+        'simulador/presupuesto': () => import('./pages/sim-budget/sim-budget').then((m) => m.SimBudget),
+        'simulador/bola-de-nieve': () => import('./pages/sim-snowball/sim-snowball').then((m) => m.SimSnowball),
+        'lista-de-caza': () => import('./pages/hunt-list/hunt-list').then((m) => m.HuntList),
+      }).map(([path, loadComponent]) => ({ path, canActivate: [proGuard], loadComponent })),
+      // Menu entries these two tools took the place of
+      { path: 'seo', redirectTo: 'simulador' },
+      { path: 'automatizacion', redirectTo: 'lista-de-caza' },
       {
         path: 'estadisticas',
         canActivate: [proGuard],
