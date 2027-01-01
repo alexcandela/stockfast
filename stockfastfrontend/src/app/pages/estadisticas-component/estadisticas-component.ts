@@ -127,9 +127,24 @@ export class EstadisticasComponent implements OnInit {
     const dates = this.current().sales.map((sale) => `${sale.sale_date}`).sort();
     return dates[dates.length - 1] ?? null;
   });
-  readonly chartData = computed(() =>
-    this.current().sales.map((sale) => ({ sale_date: `${sale.sale_date}`, quantity: sale.benefit })),
-  );
+  readonly chartData = computed(() => this.toDaily(this.current().sales));
+  /**
+   * The year before, for the chart. Only for one product or lot, or for the whole list: groups
+   * of variants and the stock filter depend on what there is this year, so they do not compare.
+   */
+  readonly previousData = computed(() => {
+    if (!this.year()) return [];
+    const before = `${Number(this.year()) - 1}`;
+    const key = this.current().key;
+    if (!key && this.status()) return [];
+    const term = normalize(this.search());
+    const groups = groupStats(this.sales().filter((sale) => `${sale.sale_date}`.startsWith(before)), [], this.by());
+    return this.toDaily(
+      groups
+        .filter((group) => (key ? group.key === key : normalize(`${group.name} ${group.detail}`).includes(term)))
+        .flatMap((group) => group.sales),
+    );
+  });
 
   ngOnInit() {
     this.statsData.load().subscribe({
@@ -143,6 +158,10 @@ export class EstadisticasComponent implements OnInit {
         this.notificationService.error('Error al obtener las estadísticas');
       },
     });
+  }
+
+  private toDaily(sales: Venta[]) {
+    return sales.map((sale) => ({ sale_date: `${sale.sale_date}`, quantity: sale.benefit }));
   }
 
   select(key: string | null) {

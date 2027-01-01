@@ -61,7 +61,8 @@
 
   <div class="columns fill">
     <section class="card chart" [attr.aria-busy]="loading()">
-      <app-sales-chart-component [data]="chartData()" [filter]="filter()" />
+      <app-sales-chart-component [data]="chartData()" [previous]="previous()" [filter]="filter()" [drill]="!isFree"
+        (periodSelected)="onFilterSelected($event)" />
     </section>
 
     <div class="side">

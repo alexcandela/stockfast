@@ -7,8 +7,14 @@
   backdrop-filter: blur(12px);
 }
 
+/* Coming in from the edge, the library shows its box before filling it */
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light:not(:has(.chart-tip)) {
+  display: none;
+}
+
 .chart-tip {
   display: grid;
+  gap: 2px;
   padding: var(--sp-2) var(--sp-3);
   color: var(--text-2);
   font-size: var(--fs-sm);
@@ -16,5 +22,40 @@
   strong {
     color: var(--text);
     font-size: var(--fs-lg);
+  }
+
+  small {
+    color: var(--text-3);
+    font-size: var(--fs-xs);
+
+    /* A tap shows the figures; it does not open the month */
+    @media (hover: none) {
+      display: none;
+    }
+  }
+
+  /* One row per period, with a sample of its line */
+  p {
+    display: grid;
+    padding-left: var(--sp-2);
+    border-left: 3px solid var(--line);
+  }
+
+  .before {
+    margin-top: var(--sp-1);
+    border-left: 2px dashed var(--text-3);
+
+    strong {
+      font-size: var(--fs-md);
+      font-weight: 600;
+    }
+  }
+}
+
+.apexcharts-bar-area {
+  transition: opacity var(--transition);
+
+  &.dimmed {
+    opacity: 0.38;
   }
 }

@@ -6,9 +6,12 @@ import { PeriodFilter } from '../../components/period-filter/period-filter';
 import { DailySales, GeneralData } from '../../core/interfaces/generaldata';
 import { Stock } from '../../core/interfaces/stock';
 import { EurPipe, PctPipe } from '../../core/pipes/format-pipes';
+import { Authservice } from '../../core/services/authservice';
 import { GeneralDataService } from '../../core/services/general-data-service';
 import { NotificationService } from '../../core/services/notification-service';
 import { StockService } from '../../core/services/stock-service';
+import { previousPeriod } from '../../core/utils/period';
+import { today } from '../../core/utils/table';
 import { SalesChartComponent } from './sales-chart-component/sales-chart-component';
 
 const FILTER_KEY = 'stockfast_date_filter';
@@ -25,11 +28,14 @@ export class GeneralComponent implements OnInit {
   private readonly stockService = inject(StockService);
   private readonly notificationService = inject(NotificationService);
 
+  readonly isFree = inject(Authservice).getUserPlan() === 'Free';
   readonly loading = signal(true);
   readonly loadingStock = signal(true);
   readonly filter = signal(this.getSavedFilter());
   readonly data = signal<GeneralData | null>(null);
   readonly stock = signal<Stock | null>(null);
+  /** Sales of the period before, for the chart. */
+  readonly previous = signal<DailySales[]>([]);
 
   readonly chartData = computed<DailySales[]>(() => this.data()?.data ?? []);
   /** The comparison with the previous month only exists when a month is selected. */
@@ -42,6 +48,7 @@ export class GeneralComponent implements OnInit {
   });
 
   private request?: Subscription;
+  private previousRequest?: Subscription;
 
   ngOnInit(): void {
     this.loadData(this.filter());
@@ -61,17 +68,34 @@ export class GeneralComponent implements OnInit {
     // A slow previous request must not overwrite the period selected last
     this.request?.unsubscribe();
     this.loading.set(true);
+    this.previousRequest?.unsubscribe();
+    this.previous.set([]);
 
     this.request = this.generalDataService.getGeneralData(filter).subscribe({
       next: (res) => {
         this.data.set(res);
         this.loading.set(false);
+        this.loadPrevious(filter);
       },
       error: (err) => {
         this.data.set(null);
         this.loading.set(false);
         this.notificationService.error(err.error?.message ?? 'Error al obtener los datos');
       },
+    });
+  }
+
+  /** Asked after the figures, so it never delays them. */
+  private loadPrevious(filter: string) {
+    const before = previousPeriod(filter);
+    // The Free plan can only see the current and the previous month
+    const locked = this.isFree && filter.includes('-') && filter !== today().slice(0, 7);
+    if (!before || locked) return;
+
+    // Without it the chart just has no comparison
+    this.previousRequest = this.generalDataService.getGeneralData(before).subscribe({
+      next: (res) => this.previous.set(res.data),
+      error: () => this.previous.set([]),
     });
   }
 

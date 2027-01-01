@@ -7,17 +7,6 @@
   border-top: 1px solid var(--border);
 }
 
-@media (min-width: 1024px) {
-  :host-context([data-sidebar='collapsed']) {
-    flex-direction: column;
-    padding-inline: 0;
-
-    .name {
-      display: none;
-    }
-  }
-}
-
 .avatar {
   flex: none;
   display: grid;

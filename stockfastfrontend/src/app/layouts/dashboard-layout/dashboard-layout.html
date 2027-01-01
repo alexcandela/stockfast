@@ -1,6 +1,6 @@
 <ng-template #link let-item>
   <a class="menu-link" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
-    [title]="collapsed() ? item.label : ''" (click)="menuOpen.set(false)">
+    (click)="menuOpen.set(false)">
     <span class="ico" [style.--ico]="iconUrl(item.icon)"></span>
     <span class="label">{{ item.label }}</span>
     @if (item.tag) {
@@ -26,10 +26,6 @@
 <aside class="sidebar" [class.open]="menuOpen()" (keydown.escape)="menuOpen.set(false)">
   <div class="brand">
     <a class="logo" routerLink="/general">stockfast<span class="logo-dot">.</span></a>
-    <button type="button" class="btn-icon" [attr.aria-label]="collapsed() ? 'Ampliar menú' : 'Reducir menú'"
-      [title]="collapsed() ? 'Ampliar menú' : 'Reducir menú'" [attr.aria-expanded]="!collapsed()" (click)="toggleSidebar()">
-      <span class="ico" style="--ico: url(/assets/icons/down.svg)"></span>
-    </button>
   </div>
 
   <nav aria-label="Principal">
@@ -46,7 +42,7 @@
         @if (isPro) {
         <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" />
         } @else {
-        <a class="menu-link locked" routerLink="/stockfastpro" [title]="collapsed() ? item.label : ''" [attr.aria-label]="item.label + (item.tag === 'PRO' ? ', incluido en Pro' : ', próximamente en Pro')">
+        <a class="menu-link locked" routerLink="/stockfastpro" [attr.aria-label]="item.label + (item.tag === 'PRO' ? ', incluido en Pro' : ', próximamente en Pro')">
           <span class="ico" [style.--ico]="iconUrl(item.icon)"></span>
           <span class="label">{{ item.label }}</span>
           <ng-container [ngTemplateOutlet]="tag" [ngTemplateOutletContext]="{ $implicit: item.tag }" />
@@ -59,7 +55,7 @@
 
   <div class="sidebar-foot">
     <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: settings }" />
-    <button type="button" class="menu-link" [title]="collapsed() ? themeLabel() : ''" (click)="themeService.toggle()">
+    <button type="button" class="menu-link" (click)="themeService.toggle()">
       <span class="ico" [style.--ico]="iconUrl(themeService.theme() === 'dark' ? 'sun' : 'moon')"></span>
       <span class="label">{{ themeLabel() }}</span>
     </button>

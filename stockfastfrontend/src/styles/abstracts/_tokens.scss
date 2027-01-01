@@ -26,7 +26,7 @@
   --glass-edge: 0 4px 14px rgb(0 0 0 / 18%);
 
   /* Large, quiet arcs: sharp between the cards, out of focus through them */
-  --ambient: 
+  --ambient:
     radial-gradient(circle 50vw at 94% -16%, rgb(158 166 205 / 17%), rgb(158 166 205 / 9%) 99.7%, transparent),
     radial-gradient(circle 72vw at 94% -16%, rgb(158 166 205 / 4%), rgb(158 166 205 / 4%) 99.8%, transparent),
     radial-gradient(circle 36vw at 14% 112%, rgb(132 126 230 / 18%), rgb(132 126 230 / 9%) 99.6%, transparent);
@@ -50,6 +50,9 @@
   /* Opaque hex: ApexCharts draws nothing if it gets a translucent rgb() */
   --chart-grid: #2a2f3e;
   --chart-axis: #4d566c;
+  /* Foot of the columns; their top is --chart or --positive */
+  --chart-column: #5148c9;
+  --chart-column-money: #0f9d58;
   --brand-panel: #1b1846;
 
   /* Meaning: only for profit/loss and status */
@@ -120,7 +123,7 @@
   --glass-edge: 0 4px 14px rgb(40 48 80 / 7%);
 
   /* Large, quiet arcs: sharp between the cards, out of focus through them */
-  --ambient: 
+  --ambient:
     radial-gradient(circle 50vw at 94% -16%, rgb(150 158 205 / 30%), rgb(150 158 205 / 20%) 99.7%, transparent),
     radial-gradient(circle 72vw at 94% -16%, rgb(150 158 205 / 10%), rgb(150 158 205 / 10%) 99.8%, transparent),
     radial-gradient(circle 36vw at 14% 112%, rgb(150 142 240 / 26%), rgb(150 142 240 / 17%) 99.6%, transparent);
@@ -142,6 +145,8 @@
   --chart-2: #4038c7;
   --chart-grid: #d5dbea;
   --chart-axis: #a5afc8;
+  --chart-column: #857ef2;
+  --chart-column-money: #2f9c6a;
   --brand-panel: #4f46e5;
 
   /* Meaning: only for profit/loss and status */

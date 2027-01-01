@@ -110,7 +110,7 @@
     </section>
 
     <section class="card chart" [attr.aria-busy]="loading()">
-      <app-sales-chart-component [data]="chartData()" [filter]="year() || 'total'" [money]="true" />
+      <app-sales-chart-component [data]="chartData()" [previous]="previousData()" [filter]="year() || 'total'" [money]="true" />
     </section>
 
     <section class="card details" [attr.aria-busy]="loading()">

@@ -1,21 +1,56 @@
 <header>
-  <div>
-    <h2><span class="ico" style="--ico: url(/assets/icons/analytics.svg)"></span> {{ money() ? 'Beneficio por mes' : 'Unidades vendidas' }}</h2>
-    <p class="muted">{{ byDay() ? 'Total de cada día' : 'Total de cada mes' }}</p>
-  </div>
+  <h2><span class="ico" style="--ico: url(/assets/icons/analytics.svg)"></span> {{ money() ? 'Beneficio' : 'Unidades vendidas' }}</h2>
   @if (data().length) {
-  <div class="total">
-    <span class="muted">{{ totalLabel() }}</span>
-    <strong [class.positive]="money() && total() > 0" [class.negative]="total() < 0">{{ amount(total()) }}</strong>
+  <div class="controls">
+    @if (previousFilter()) {
+    <button type="button" class="compare" [attr.aria-pressed]="comparing()" [disabled]="!hasPrevious()"
+      [title]="hasPrevious() ? '' : 'No hay datos anteriores para comparar'" (click)="compare.set(!compare())">Comparar</button>
+    }
+    <div class="modes" role="group" aria-label="Tipo de gráfica">
+      <button type="button" [attr.aria-pressed]="view() === 'lines'" (click)="setView('lines')">
+        <span class="ico" style="--ico: url(/assets/icons/lines.svg)"></span> Líneas</button>
+      <button type="button" [attr.aria-pressed]="view() === 'columns'" (click)="setView('columns')">
+        <span class="ico" style="--ico: url(/assets/icons/analytics.svg)"></span> Columnas</button>
+    </div>
   </div>
+  <p class="total">
+    <strong [class.positive]="money() && total() > 0" [class.negative]="total() < 0">{{ amount(total()) }}</strong>
+    <span>{{ totalLabel() }}</span>
+    @if (difference()) {
+    <span class="difference">{{ difference() }}</span>
+    }
+  </p>
+  @if (comparing()) {
+  <p class="legend" [class.columns]="view() === 'columns'"><span class="key">{{ name() }}</span><span class="key before">{{ previousName() }}</span></p>
+  }
   }
 </header>
 @if (data().length) {
-<div class="plot">
-  <apx-chart [series]="series()" [chart]="chart" [colors]="colors()" [stroke]="stroke" [fill]="fill"
-    [markers]="markers()" [tooltip]="tooltip()" [dataLabels]="dataLabels" [grid]="grid()" [xaxis]="xaxis()"
-    [yaxis]="yaxis()" [responsive]="responsive" />
+<div class="plot" [class.drill]="canDrill()" aria-hidden="true" (mouseleave)="leave()" (click)="openMonth($event)">
+  @for (o of [options()]; track o.id) {
+  <apx-chart [series]="o.series" [chart]="o.chart" [plotOptions]="o.plotOptions" [states]="o.states" [colors]="o.colors"
+    [stroke]="o.stroke" [fill]="o.fill" [markers]="o.markers" [tooltip]="o.tooltip" [dataLabels]="o.dataLabels"
+    [legend]="o.legend" [grid]="o.grid" [xaxis]="o.xaxis" [yaxis]="o.yaxis" />
+  }
+</div>
+<div class="sr-only">
+  <table>
+    <caption>{{ money() ? 'Beneficio' : 'Unidades vendidas' }} {{ totalLabel() }}</caption>
+    @for (point of points(); track point.key) {
+    @if (point.y !== null) {
+    <tr>
+      <th scope="row">{{ point.title }}</th>
+      <td>{{ amount(point.y) }}</td>
+    </tr>
+    }
+    }
+  </table>
 </div>
 } @else {
-<p class="empty">No hay ventas en este periodo.</p>
+<div class="empty">
+  <p>No hay ventas {{ totalLabel() }}.</p>
+  @if (byDay() && hasPrevious()) {
+  <button type="button" class="btn" (click)="periodSelected.emit(previousFilter()!)">Ver {{ previousName().toLowerCase() }}</button>
+  }
+</div>
 }

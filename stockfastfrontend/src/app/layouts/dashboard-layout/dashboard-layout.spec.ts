@@ -22,14 +22,4 @@ describe('DashboardLayout', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('remembers the narrow sidebar', () => {
-    component.toggleSidebar();
-    expect(document.documentElement.dataset['sidebar']).toBe('collapsed');
-    expect(localStorage.getItem('stockfast_sidebar')).toBe('collapsed');
-
-    component.toggleSidebar();
-    expect(component.collapsed()).toBeFalse();
-    expect(localStorage.getItem('stockfast_sidebar')).toBe('open');
-  });
 });
