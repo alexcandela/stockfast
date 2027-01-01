@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SalesChartComponent } from './sales-chart-component';
+import { ThemeService } from '../../../core/services/theme-service';
 import { TEST_PROVIDERS } from '../../../../testing/providers';
 
 describe('SalesChartComponent', () => {
@@ -59,6 +60,31 @@ describe('SalesChartComponent', () => {
     expect(count(COLUMN)).toBe(31);
     expect(count(LINE)).toBe(0);
     expect(localStorage.getItem('stockfast_chart')).toBe('columns');
+  });
+
+  it('rises from zero with new data or another view, not with the theme', async () => {
+    const moving = (selector: string) =>
+      [...fixture.nativeElement.querySelectorAll(selector)].filter((el: Element) => el.getAnimations().length).length;
+    spyOn(window, 'matchMedia').and.returnValue({ matches: false } as MediaQueryList);
+    fixture.componentRef.setInput('data', [{ sale_date: '2026-12-01', quantity: 2 }]);
+    await until(() => count(LINE) === 1 && moving(LINE) === 1);
+    expect(moving(LINE)).toBe(1);
+
+    component.setView('columns');
+    await until(() => count(COLUMN) === 31 && moving(COLUMN) > 0);
+    expect(moving(COLUMN)).toBeGreaterThan(0);
+
+    // Once it has finished, a redraw with the same data stays still
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const old = fixture.nativeElement.querySelector('.apexcharts-canvas');
+    const theme = TestBed.inject(ThemeService);
+    const before = theme.theme();
+    theme.toggle();
+    await until(() => count(COLUMN) === 31 && fixture.nativeElement.querySelector('.apexcharts-canvas') !== old);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(fixture.nativeElement.querySelector('.apexcharts-canvas')).not.toBe(old);
+    expect(moving(COLUMN)).toBe(0);
+    if (theme.theme() !== before) theme.toggle();
   });
 
   it('does not let an old chart paint over the new one', async () => {

@@ -162,7 +162,9 @@ export class SalesChartComponent {
       fontFamily: 'inherit',
       toolbar: { show: false },
       zoom: { enabled: false },
+      // Its own animation also runs on every resize: rise() only plays when there is something new
       animations: { enabled: false },
+      events: { mounted: (drawn: { el: HTMLElement }) => this.rise(drawn.el, shared.yaxis) },
     };
 
     if (this.view() === 'columns') {
@@ -241,6 +243,43 @@ export class SalesChartComponent {
       },
     };
   });
+
+  /** What was on screen the last time it rose. */
+  private risen: { data?: DailySales[]; view?: View; compare?: boolean; start: number } = { start: 0 };
+
+  /**
+   * Columns grow from zero one after another; lines, all at once. Only with new data or
+   * another view: the period changes before its data arrives, and the one before arrives later, so
+   * those redraws carry on from where the animation was.
+   */
+  private rise(el: HTMLElement, { min, max }: { min: number; max: number }) {
+    const [data, view, compare] = [this.data(), this.view(), this.compare()];
+    const last = this.risen;
+    const now = performance.now();
+    if (last.data !== data || last.view !== view || last.compare !== compare) this.risen = { data, view, compare, start: now };
+    const elapsed = now - this.risen.start;
+    if (elapsed > 1000 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const height = (el.querySelector('.apexcharts-grid') as SVGGraphicsElement | null)?.getBBox().height ?? 0;
+    const zero = (height * max) / (max - min);
+    const from = { transform: `translateY(${zero}px) scaleY(0) translateY(${-zero}px)` };
+    const to = { transform: `translateY(${zero}px) scaleY(1) translateY(${-zero}px)` };
+    const easing = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+    const play = (target: Element, frames: Keyframe[], timing: KeyframeAnimationOptions) => {
+      target.animate(frames, { ...timing, fill: 'backwards' }).currentTime = elapsed;
+    };
+    const columns = el.querySelectorAll('.apexcharts-bar-area');
+    const count = this.points().length;
+    columns.forEach((column) => {
+      const delay = (Number(column.getAttribute('j')) / count) * 400;
+      play(column, [from, to], { duration: 500, delay, easing });
+    });
+    el.querySelectorAll('.apexcharts-area').forEach((line) => play(line, [from, to], { duration: 700, easing }));
+    // The figure on the best column and the dot at the end of the line wait for them
+    el.querySelectorAll('.apexcharts-datalabels, .apexcharts-series-markers').forEach((mark) =>
+      play(mark, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: columns.length ? 800 : 600 }),
+    );
+  }
 
   private tooltip(points: Point[], previous: Point[]) {
     const row = (kind: string, { title, y }: Point) =>
