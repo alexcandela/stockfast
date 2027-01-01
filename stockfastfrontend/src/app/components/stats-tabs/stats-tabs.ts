@@ -27,9 +27,12 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       gap: var(--sp-1);
       padding: var(--sp-1);
       overflow-x: auto;
-      border: 1px solid var(--border);
+      border: 1px solid;
+      border-color: var(--edge);
       border-radius: var(--radius-lg);
-      background: var(--surface);
+      background: var(--glass);
+      box-shadow: var(--glass-edge);
+      backdrop-filter: var(--glass-blur);
       scrollbar-width: none;
     }
 
@@ -58,9 +61,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       }
 
       &.active {
-        background: var(--accent);
+        background: var(--accent-grad);
         color: var(--on-accent);
-        box-shadow: var(--accent-glow);
       }
     }
   `,

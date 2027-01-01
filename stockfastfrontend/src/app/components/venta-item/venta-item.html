@@ -5,14 +5,14 @@
   </td>
   <td data-label="Talla">{{ venta().product.size || '—' }}</td>
   <td class="num" data-label="Fecha">{{ venta().sale_date | date: 'dd/MM/yyyy' }}</td>
-  <td class="right" data-label="Cantidad">{{ venta().quantity }}</td>
-  <td class="right" data-label="Compra/ud.">{{ venta().purchase_price | eur }}</td>
-  <td class="right muted" data-label="Envío/ud.">{{ venta().shipping_cost | eur }}</td>
-  <td class="right" data-label="Venta/ud.">{{ venta().sale_price | eur }}</td>
-  <td class="right" data-label="Beneficio">
+  <td class="amount" data-label="Cantidad">{{ venta().quantity }}</td>
+  <td class="amount" data-label="Compra/ud.">{{ venta().purchase_price | eur }}</td>
+  <td class="amount muted" data-label="Envío/ud.">{{ venta().shipping_cost | eur }}</td>
+  <td class="amount" data-label="Venta/ud.">{{ venta().sale_price | eur }}</td>
+  <td class="amount" data-label="Beneficio">
     <strong [class.positive]="venta().benefit >= 0" [class.negative]="venta().benefit < 0">{{ venta().benefit | eur: true }}</strong>
   </td>
-  <td class="right muted" data-label="Margen">{{ venta().benefitPercent | pct }}</td>
+  <td class="amount muted" data-label="Margen">{{ venta().benefitPercent | pct }}</td>
   <td class="cell-actions">
     <div class="actions">
       <button type="button" class="btn-icon" [class.active]="activeForm() === 'edit'" title="Editar"

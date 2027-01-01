@@ -63,9 +63,9 @@ export class SalesChartComponent {
     const token = (name: string) => this.themeService.token(name);
     return {
       line: token(this.money() ? '--positive' : '--chart'),
-      surface: token('--surface'),
-      grid: token('--border'),
-      axis: token('--border-strong'),
+      surface: token('--pop'),
+      grid: token('--chart-grid'),
+      axis: token('--chart-axis'),
       text: token('--text-3'),
     };
   });

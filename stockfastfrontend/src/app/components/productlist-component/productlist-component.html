@@ -2,10 +2,10 @@
   <td class="cell-main truncate" [title]="product().name">{{ product().name }}</td>
   <td data-label="Categoría"><span class="badge"><span class="ico" [style.--ico]="categoryIcon(product().category_id)"></span> {{ product().category?.name }}</span></td>
   <td data-label="Talla">{{ product().size || '—' }}</td>
-  <td class="right" data-label="Cantidad">{{ product().quantity }}</td>
-  <td class="right" data-label="Coste">{{ product().purchase_price | eur }}</td>
-  <td class="right muted" data-label="Envío/ud.">{{ product().shipping_cost_per_unit | eur }}</td>
-  <td class="right" data-label="Venta est.">{{ product().estimated_sale_price | eur }}</td>
+  <td class="amount" data-label="Cantidad">{{ product().quantity }}</td>
+  <td class="amount" data-label="Coste">{{ product().purchase_price | eur }}</td>
+  <td class="amount muted" data-label="Envío/ud.">{{ product().shipping_cost_per_unit | eur }}</td>
+  <td class="amount" data-label="Venta est.">{{ product().estimated_sale_price | eur }}</td>
   <td class="num" data-label="Compra">{{ product().purchase?.purchase_date | date: 'dd/MM/yyyy' }}</td>
   <td class="num muted" data-label="Lote">#{{ product().purchase?.id }}</td>
   <td class="cell-actions">

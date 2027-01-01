@@ -27,6 +27,16 @@ body {
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+
+  /* What the glass blurs */
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--ambient);
+    pointer-events: none;
+  }
 }
 
 h1,
@@ -45,6 +55,12 @@ button {
 :focus-visible {
   outline: 2px solid var(--chart);
   outline-offset: 2px;
+}
+
+/* The native list cannot be translucent */
+option {
+  background: var(--pop);
+  color: var(--text);
 }
 
 /* Amounts line up in columns */

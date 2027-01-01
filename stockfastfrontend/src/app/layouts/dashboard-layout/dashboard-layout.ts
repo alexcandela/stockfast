@@ -1,9 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 import { UserComponent } from '../../components/user-component/user-component';
 import { Authservice } from '../../core/services/authservice';
 import { ThemeService } from '../../core/services/theme-service';
+
+const SIDEBAR_KEY = 'stockfast_sidebar';
 
 interface MenuItem {
   path: string;
@@ -20,6 +22,11 @@ interface MenuItem {
   styleUrl: './dashboard-layout.scss',
 })
 export class DashboardLayout {
+  private readonly root = inject(DOCUMENT).documentElement;
+
+  /** Only icons (desktop). Read from the attribute that index.html sets before the first paint. */
+  readonly collapsed = signal(this.root.getAttribute('data-sidebar') === 'collapsed');
+
   /** Only used below the desktop breakpoint, where the menu is a drawer. */
   readonly menuOpen = signal(false);
   readonly themeService = inject(ThemeService);
@@ -43,6 +50,15 @@ export class DashboardLayout {
   ];
 
   readonly settings: MenuItem = { path: '/ajustes', label: 'Ajustes', icon: 'settings' };
+
+  readonly themeLabel = computed(() => (this.themeService.theme() === 'dark' ? 'Modo claro' : 'Modo oscuro'));
+
+  toggleSidebar() {
+    const state = this.collapsed() ? 'open' : 'collapsed';
+    this.root.setAttribute('data-sidebar', state);
+    localStorage.setItem(SIDEBAR_KEY, state);
+    this.collapsed.set(state === 'collapsed');
+  }
 
   iconUrl(icon: string) {
     return `url(/assets/icons/${icon}.svg)`;

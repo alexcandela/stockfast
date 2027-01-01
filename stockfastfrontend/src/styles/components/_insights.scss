@@ -129,14 +129,14 @@
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--surface-2);
+  background: var(--surface-hover);
 
   > span {
     display: block;
     width: calc(var(--value, 0) * 1%);
     height: 100%;
     border-radius: inherit;
-    background: var(--chart);
+    background: linear-gradient(90deg, var(--chart-2), var(--chart));
     transition: width 0.4s ease;
   }
 
@@ -191,7 +191,7 @@
   padding: 0.125rem 0.5rem;
   border-radius: 999px;
   background: var(--surface-hover);
-  color: var(--text-2);
+  color: var(--text);
   font-size: var(--fs-xs);
   font-weight: 600;
 

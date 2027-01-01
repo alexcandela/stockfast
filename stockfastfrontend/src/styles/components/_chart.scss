@@ -2,8 +2,9 @@
 .apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--surface-2);
-  box-shadow: var(--shadow-pop);
+  background: var(--glass-over);
+  box-shadow: var(--glass-edge), var(--shadow-pop);
+  backdrop-filter: blur(12px);
 }
 
 .chart-tip {

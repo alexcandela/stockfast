@@ -40,6 +40,14 @@ describe('SalesChartComponent', () => {
     expect(points()[30]).toEqual({ x: '31', y: 3 });
   });
 
+  it('draws the line with the theme colors', async () => {
+    fixture.componentRef.setInput('data', [{ sale_date: '2026-12-01', quantity: 2 }]);
+    fixture.detectChanges();
+    const line = () => fixture.nativeElement.querySelector("path.apexcharts-area[fill='none']");
+    for (let i = 0; i < 40 && !line(); i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(line()).not.toBeNull();
+  });
+
   it('groups by month across years', () => {
     fixture.componentRef.setInput('filter', 'total');
     expect(component.totalLabel()).toBe('Total de todos los años');

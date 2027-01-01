@@ -36,7 +36,7 @@
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-grad);
   color: var(--on-accent);
   font-size: var(--fs-sm);
   font-weight: 700;
@@ -218,8 +218,8 @@
   border: 1px solid color-mix(in srgb, var(--positive) 30%, transparent);
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--positive) 22%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--positive-soft), var(--surface));
+    radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--positive) 10%, transparent), transparent 70%),
+    var(--surface-2);
   text-align: center;
 
   &-ico {
@@ -294,8 +294,8 @@
   &.loss {
     border-color: color-mix(in srgb, var(--negative) 30%, transparent);
     background:
-      radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--negative) 20%, transparent), transparent 70%),
-      linear-gradient(180deg, var(--negative-soft), var(--surface));
+      radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--negative) 10%, transparent), transparent 70%),
+      var(--surface-2);
 
     .hero-ico {
       background: color-mix(in srgb, var(--negative) 16%, transparent);

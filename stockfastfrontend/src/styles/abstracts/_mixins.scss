@@ -16,6 +16,15 @@ $short: 760px;
   }
 }
 
+/* Sheet of frosted glass: every card, the sidebar and the login form */
+@mixin glass {
+  background: var(--glass);
+  border: 1px solid;
+  border-color: var(--edge);
+  box-shadow: var(--glass-edge);
+  backdrop-filter: var(--glass-blur);
+}
+
 @mixin mobile {
   @media (max-width: $mobile) {
     @content;

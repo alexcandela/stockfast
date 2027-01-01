@@ -5,41 +5,65 @@
 :root {
   color-scheme: dark;
 
-  /* Surfaces */
+  /*
+   * Frosted glass: a sheet a little lighter than the page that blurs the arcs
+   * behind it. --surface-* are translucent layers that stack. What floats over
+   * other content uses --pop (opaque) or --glass-over (almost opaque).
+   */
   --bg: #0a0c12;
-  --surface: #12151d;
-  --surface-2: #171b25;
-  --surface-hover: #1f2430;
+  --surface: rgb(36 41 56 / 52%);
+  --surface-2: rgb(255 255 255 / 4%);
+  --surface-hover: rgb(255 255 255 / 8%);
+  --field: rgb(0 0 0 / 20%);
+  --pop: #1a1e29;
+  --glass-over: rgb(24 28 39 / 86%);
+  --glass: linear-gradient(160deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 50%), var(--surface);
+  /* Each side of the edge catches the light differently: top, right, bottom, left */
+  --edge: rgb(255 255 255 / 17%) rgb(255 255 255 / 8%) rgb(255 255 255 / 7%) rgb(255 255 255 / 10%);
+  --tile: linear-gradient(160deg, rgb(255 255 255 / 11%), rgb(255 255 255 / 5%));
+  --glass-head: rgb(27 31 43 / 78%);
+  --glass-blur: blur(22px);
+  --glass-edge: 0 4px 14px rgb(0 0 0 / 18%);
+
+  /* Large, quiet arcs: sharp between the cards, out of focus through them */
+  --ambient: 
+    radial-gradient(circle 50vw at 94% -16%, rgb(158 166 205 / 17%), rgb(158 166 205 / 9%) 99.7%, transparent),
+    radial-gradient(circle 72vw at 94% -16%, rgb(158 166 205 / 4%), rgb(158 166 205 / 4%) 99.8%, transparent),
+    radial-gradient(circle 36vw at 14% 112%, rgb(132 126 230 / 18%), rgb(132 126 230 / 9%) 99.6%, transparent);
 
   /* Lines */
-  --border: #232936;
-  --border-strong: #363e50;
+  --border: rgb(255 255 255 / 8%);
+  --border-strong: rgb(255 255 255 / 16%);
 
   /* Text */
-  --text: #e8eaf1;
-  --text-2: #abb2c3;
-  --text-3: #8790a4;
+  --text: #eef0f6;
+  --text-2: #c9cedb;
+  --text-3: #b2b9c9;
 
   /* Accent: actions and selection */
   --accent: #5b52ea;
-  --accent-hover: #4d44d8;
-  --accent-soft: #211f47;
-  --accent-text: #aaa6ff;
-  --chart: #7c74ff;
+  --accent-grad: linear-gradient(180deg, #635aee, #554ce0);
+  --accent-soft: rgb(124 116 255 / 17%);
+  --accent-text: #dad8ff;
+  --chart: #8f88ff;
+  --chart-2: #6a61f0;
+  /* Opaque hex: ApexCharts draws nothing if it gets a translucent rgb() */
+  --chart-grid: #2a2f3e;
+  --chart-axis: #4d566c;
   --brand-panel: #1b1846;
 
   /* Meaning: only for profit/loss and status */
   --positive: #2bff88;
-  --positive-soft: #0b2c1c;
-  --negative: #ff7d7d;
-  --negative-soft: #351b1f;
-  --warning: #f0b955;
-  --warning-soft: #30260f;
+  --positive-soft: rgb(43 255 136 / 10%);
+  --negative: #ffb0b0;
+  --negative-soft: rgb(255 110 110 / 13%);
+  --warning: #f5c264;
+  --warning-soft: rgb(245 185 80 / 15%);
 
-  --neon-glow: 0 0 22px rgb(43 255 136 / 35%);
-  --accent-glow: 0 4px 18px rgb(91 82 234 / 38%);
-  --shadow-pop: 0 8px 24px rgb(0 0 0 / 55%);
-  --focus: 0 0 0 3px rgb(124 116 255 / 35%);
+  --neon-glow: none;
+  --accent-glow: none;
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 50%);
+  --focus: 0 0 0 3px rgb(143 136 255 / 35%);
 
   /* Same in both themes */
   --on-accent: #ffffff;
@@ -66,9 +90,9 @@
   --sp-8: 2rem;
 
   /* Shape */
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 16px;
 
   /* Layout */
   --gap: var(--sp-4);
@@ -81,39 +105,74 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  /* Surfaces */
-  --bg: #f5f6f8;
-  --surface: #ffffff;
-  --surface-2: #f9fafb;
-  --surface-hover: #f2f3f7;
+  /* Glass */
+  --bg: #e9ecf3;
+  --surface: rgb(255 255 255 / 58%);
+  --surface-2: rgb(40 56 110 / 4%);
+  --surface-hover: rgb(40 56 110 / 8%);
+  --field: rgb(255 255 255 / 60%);
+  --pop: #ffffff;
+  --glass-over: rgb(250 251 255 / 88%);
+  --glass: linear-gradient(160deg, rgb(255 255 255 / 60%), rgb(255 255 255 / 10%) 55%), var(--surface);
+  --edge: #ffffff rgb(255 255 255 / 55%) rgb(255 255 255 / 55%) rgb(255 255 255 / 90%);
+  --tile: linear-gradient(155deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 35%) 65%);
+  --glass-head: rgb(240 244 252 / 72%);
+  --glass-edge: 0 4px 14px rgb(40 48 80 / 7%);
+
+  /* Large, quiet arcs: sharp between the cards, out of focus through them */
+  --ambient: 
+    radial-gradient(circle 50vw at 94% -16%, rgb(150 158 205 / 30%), rgb(150 158 205 / 20%) 99.7%, transparent),
+    radial-gradient(circle 72vw at 94% -16%, rgb(150 158 205 / 10%), rgb(150 158 205 / 10%) 99.8%, transparent),
+    radial-gradient(circle 36vw at 14% 112%, rgb(150 142 240 / 26%), rgb(150 142 240 / 17%) 99.6%, transparent);
 
   /* Lines */
-  --border: #e3e6ec;
-  --border-strong: #c9ced8;
+  --border: rgb(40 56 110 / 13%);
+  --border-strong: rgb(40 56 110 / 26%);
 
   /* Text */
-  --text: #171a26;
-  --text-2: #545b6d;
-  --text-3: #6b7285;
+  --text: #141828;
+  --text-2: #434b61;
+  --text-3: #4c556c;
 
   /* Accent: actions and selection */
   --accent: #4f46e5;
-  --accent-hover: #4038c7;
-  --accent-soft: #eeedfd;
-  --accent-text: #4038c7;
-  --chart: #4f46e5;
+  --accent-soft: rgb(79 70 229 / 11%);
+  --accent-text: #3a32b0;
+  --chart: #5a51e8;
+  --chart-2: #4038c7;
+  --chart-grid: #d5dbea;
+  --chart-axis: #a5afc8;
   --brand-panel: #4f46e5;
 
   /* Meaning: only for profit/loss and status */
-  --positive: #0b7a4b;
-  --positive-soft: #e5f5ed;
-  --negative: #c02d2d;
-  --negative-soft: #fcebeb;
-  --warning: #8f5a00;
-  --warning-soft: #fdf3dc;
+  --positive: #055a34;
+  --positive-soft: rgb(11 150 88 / 13%);
+  --negative: #9a1b1b;
+  --negative-soft: rgb(210 50 50 / 11%);
+  --warning: #774900;
+  --warning-soft: rgb(225 150 20 / 17%);
 
   --neon-glow: none;
   --accent-glow: none;
-  --shadow-pop: 0 8px 24px rgb(23 26 38 / 12%);
-  --focus: 0 0 0 3px rgb(79 70 229 / 28%);
+  --shadow-pop: 0 12px 32px rgb(30 42 90 / 18%);
+  --focus: 0 0 0 3px rgb(74 102 234 / 30%);
+}
+
+/* Without blur on phones and tablets (it costs battery), so the arcs go too */
+@media (max-width: 1023px) {
+  :root,
+  :root[data-theme='light'] {
+    --glass-blur: none;
+    --ambient: none;
+  }
+}
+
+/* No see-through layers for who asks for it in the system settings */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme='light'] {
+    --surface: var(--pop);
+    --glass-over: var(--pop);
+    --glass-blur: none;
+  }
 }

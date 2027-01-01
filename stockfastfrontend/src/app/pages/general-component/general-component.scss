@@ -138,7 +138,7 @@
     font-weight: 600;
 
     .ico {
-      color: var(--accent-text);
+      color: var(--text-3);
     }
   }
 
@@ -184,7 +184,7 @@
     span {
       display: block;
       height: 100%;
-      background: var(--chart);
+      background: linear-gradient(90deg, var(--chart-2), var(--chart));
       border-radius: inherit;
     }
   }
@@ -211,7 +211,7 @@
   }
 
   &:hover {
-    border-color: var(--accent);
+    border-color: var(--chart);
   }
 }
 

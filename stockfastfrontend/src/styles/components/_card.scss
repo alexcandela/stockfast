@@ -1,9 +1,9 @@
 @use '../abstracts/mixins' as *;
 
-/* Panel: the only container in the app. Border, no shadow. */
+/* Panel: the only container in the app, a sheet of glass. */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  @include glass;
+
   border-radius: var(--radius-lg);
 
   &-head {
@@ -22,7 +22,7 @@
       font-weight: 600;
 
       .ico {
-        color: var(--accent-text);
+        color: var(--text-3);
       }
     }
   }
@@ -63,18 +63,20 @@
   }
 }
 
-/* KPI strip: one card split in cells */
+/* KPI row: one sheet of glass per figure */
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  background: var(--border);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  gap: var(--gap);
+
+  @include mobile {
+    gap: var(--sp-2);
+  }
 }
 
 .kpi {
+  @include glass;
+
   container-type: inline-size;
   position: relative;
   display: flex;
@@ -82,7 +84,7 @@
   gap: var(--sp-1);
   min-width: 0;
   padding: var(--sp-5) var(--sp-6);
-  background: var(--surface);
+  border-radius: var(--radius-lg);
 
   /* Icon tile in the corner; --ico like .ico */
   &-ico {
@@ -93,9 +95,11 @@
     place-items: center;
     width: 32px;
     height: 32px;
+    border: 1px solid;
+    border-color: var(--edge);
     border-radius: var(--radius);
-    background: var(--accent-soft);
-    color: var(--accent-text);
+    background: var(--tile) border-box;
+    color: var(--text-2);
 
     .ico {
       width: 1.1rem;
@@ -103,7 +107,6 @@
     }
 
     &.up {
-      background: var(--positive-soft);
       color: var(--positive);
     }
 

@@ -1,9 +1,9 @@
 <td class="cell-main truncate" [title]="product().name">{{ product().name }}</td>
 <td data-label="Categoría"><span class="badge"><span class="ico" [style.--ico]="categoryIcon(product().category_id)"></span> {{ category() }}</span></td>
 <td data-label="Talla">{{ product().size || '—' }}</td>
-<td class="right" data-label="Cantidad">{{ product().quantity }}</td>
-<td class="right" data-label="Compra/ud.">{{ product().purchase_price | eur }}</td>
-<td class="right" data-label="Venta est.">{{ product().estimated_sale_price | eur }}</td>
+<td class="amount" data-label="Cantidad">{{ product().quantity }}</td>
+<td class="amount" data-label="Compra/ud.">{{ product().purchase_price | eur }}</td>
+<td class="amount" data-label="Venta est.">{{ product().estimated_sale_price | eur }}</td>
 <td class="cell-actions">
   <div class="actions">
     <button type="button" class="btn-icon danger" title="Quitar del lote"

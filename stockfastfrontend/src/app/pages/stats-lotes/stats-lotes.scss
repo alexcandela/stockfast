@@ -37,7 +37,7 @@
   font-size: var(--fs-xs);
 
   &.first {
-    background: var(--accent);
+    background: var(--accent-grad);
     color: var(--on-accent);
     box-shadow: var(--accent-glow);
   }

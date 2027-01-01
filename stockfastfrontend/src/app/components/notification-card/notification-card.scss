@@ -1,5 +1,5 @@
 :host {
-  --tone: var(--accent);
+  --tone: var(--chart);
 
   display: flex;
   align-items: center;
@@ -8,8 +8,9 @@
   padding: var(--sp-3) var(--sp-4);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-pop);
+  background: var(--glass-over);
+  box-shadow: var(--glass-edge), var(--shadow-pop);
+  backdrop-filter: blur(16px);
   font-weight: 500;
   animation: rise 180ms ease-out;
 }

@@ -5,17 +5,18 @@
   gap: var(--sp-2);
   height: var(--control-h);
   padding: 0 var(--sp-4);
-  border: 1px solid var(--border-strong);
+  border: 1px solid;
+  border-color: var(--edge);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--tile) border-box;
   color: var(--text);
   font-size: var(--fs-md);
   font-weight: 600;
   white-space: nowrap;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition), border-color var(--transition), filter var(--transition);
 
   &:hover {
-    background: var(--surface-hover);
+    background: var(--accent-soft);
   }
 
   &:disabled {
@@ -29,14 +30,15 @@
   }
 
   &-primary {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-grad) border-box;
+    border-color: rgb(255 255 255 / 14%);
     color: var(--on-accent);
     box-shadow: var(--accent-glow);
 
     &:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
+      background: var(--accent-grad) border-box;
+      border-color: rgb(255 255 255 / 24%);
+      filter: brightness(0.92);
     }
   }
 
